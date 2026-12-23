@@ -14,8 +14,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  List<Row> _categories = [];
-  List<Row> _videos = [];
+  List<DbRow> _categories = [];
+  List<DbRow> _videos = [];
 
   @override
   void initState() {
@@ -64,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  List<Widget> _section(Row category) {
+  List<Widget> _section(DbRow category) {
     final videos = _videos.where((v) => v['category_id'] == category['id']).toList();
     if (videos.isEmpty) return [];
     return [
@@ -92,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
 class _VideoCard extends StatefulWidget {
   const _VideoCard({required this.video, required this.onTap});
 
-  final Row video;
+  final DbRow video;
   final VoidCallback onTap;
 
   @override

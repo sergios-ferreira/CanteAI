@@ -13,9 +13,9 @@ class ManageScreen extends StatefulWidget {
 }
 
 class _ManageScreenState extends State<ManageScreen> {
-  List<Row> _categories = [];
-  List<Row> _videos = [];
-  Map<Band, List<Row>> _phrases = {};
+  List<DbRow> _categories = [];
+  List<DbRow> _videos = [];
+  Map<Band, List<DbRow>> _phrases = {};
 
   @override
   void initState() {
@@ -35,7 +35,7 @@ class _ManageScreenState extends State<ManageScreen> {
     });
   }
 
-  Future<void> _delete(String table, Row row, String what) async {
+  Future<void> _delete(String table, DbRow row, String what) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -52,7 +52,7 @@ class _ManageScreenState extends State<ManageScreen> {
   }
 
   Future<void> _editText(String table, String label,
-      {Row? row, required String column, Row extra = const {}}) async {
+      {DbRow? row, required String column, DbRow extra = const {}}) async {
     var text = row?[column] as String? ?? '';
     final ok = await showDialog<bool>(
       context: context,
@@ -78,7 +78,7 @@ class _ManageScreenState extends State<ManageScreen> {
     await _load();
   }
 
-  Future<void> _editVideo([Row? video]) async {
+  Future<void> _editVideo([DbRow? video]) async {
     if (_categories.isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Crie uma categoria primeiro.')));
@@ -159,7 +159,7 @@ class _ManageScreenState extends State<ManageScreen> {
                           column: 'text', extra: {'band': band.name}),
                     ),
                   ),
-                  for (final ph in _phrases[band] ?? <Row>[])
+                  for (final ph in _phrases[band] ?? <DbRow>[])
                     _tile(
                       ph['text'] as String,
                       null,
@@ -196,8 +196,8 @@ class _ItemActions extends StatelessWidget {
 class _VideoDialog extends StatefulWidget {
   const _VideoDialog({required this.categories, this.video});
 
-  final List<Row> categories;
-  final Row? video;
+  final List<DbRow> categories;
+  final DbRow? video;
 
   @override
   State<_VideoDialog> createState() => _VideoDialogState();

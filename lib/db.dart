@@ -5,7 +5,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'score.dart';
 import 'seed_phrases.dart';
 
-typedef Row = Map<String, Object?>;
+typedef DbRow = Map<String, Object?>;
 
 /// Banco local. Guarda só categorias, links (com título e artista) e frases.
 class Db {
@@ -51,13 +51,13 @@ class Db {
     }
   }
 
-  Future<List<Row>> categories() => _db.query('categories', orderBy: 'name');
-  Future<List<Row>> videos() => _db.query('videos', orderBy: 'title');
-  Future<List<Row>> phrases(Band band) =>
+  Future<List<DbRow>> categories() => _db.query('categories', orderBy: 'name');
+  Future<List<DbRow>> videos() => _db.query('videos', orderBy: 'title');
+  Future<List<DbRow>> phrases(Band band) =>
       _db.query('phrases', where: 'band = ?', whereArgs: [band.name], orderBy: 'id');
 
   /// Insere quando id é null; caso contrário, atualiza.
-  Future<void> save(String table, Row values, [int? id]) async {
+  Future<void> save(String table, DbRow values, [int? id]) async {
     if (id == null) {
       await _db.insert(table, values);
     } else {

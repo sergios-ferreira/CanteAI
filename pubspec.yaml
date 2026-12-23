@@ -15,7 +15,7 @@ dependencies:
   path_provider: ^2.1.0
   sqflite_common_ffi: ^2.3.4
   webview_windows: ^0.4.0
-  window_manager: ">=0.4.0 <1.0.0"
+  window_manager: ^0.4.3
 
 dev_dependencies:
   flutter_test:

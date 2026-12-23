@@ -38,7 +38,7 @@ const _page = '''
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen({super.key, required this.video});
 
-  final Row video;
+  final DbRow video;
 
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
