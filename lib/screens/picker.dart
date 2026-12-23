@@ -41,7 +41,7 @@ class _PickerScreenState extends State<PickerScreen> {
   @override
   Widget build(BuildContext context) {
     final found = _videos
-        .where((v) => matches(_query, [
+        .where((v) => matchesQuery(_query, [
               v['title'] as String,
               v['artist'] as String,
               _categories[v['category_id']] ?? '',

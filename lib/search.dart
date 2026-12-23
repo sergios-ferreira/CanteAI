@@ -10,5 +10,5 @@ String normalize(String text) {
   return result;
 }
 
-bool matches(String query, Iterable<String> fields) =>
+bool matchesQuery(String query, Iterable<String> fields) =>
     normalize(fields.join(' ')).contains(normalize(query.trim()));

@@ -78,8 +78,8 @@ void main() {
   });
 
   test('busca ignora acentos e maiúsculas', () {
-    expect(matches('EVIDENCIAS', ['Evidências', 'Chitãozinho']), isTrue);
-    expect(matches('xororo', ['Evidências', 'Xororó']), isTrue);
-    expect(matches('natal', ['Evidências']), isFalse);
+    expect(matchesQuery('EVIDENCIAS', ['Evidências', 'Chitãozinho']), isTrue);
+    expect(matchesQuery('xororo', ['Evidências', 'Xororó']), isTrue);
+    expect(matchesQuery('natal', ['Evidências']), isFalse);
   });
 }

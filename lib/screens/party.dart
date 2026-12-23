@@ -4,7 +4,7 @@ import '../db.dart';
 import '../sing.dart';
 import 'picker.dart';
 
-/// Modos com placar: solo (uma pessoa e uma fila) e grupo (rodadas).
+/// Modos com placar: Single Player (uma pessoa e uma fila) e Multiplayer (rodadas).
 class PartyScreen extends StatefulWidget {
   const PartyScreen({super.key});
 
@@ -231,8 +231,8 @@ class _PartyScreenState extends State<PartyScreen> {
               children: [
                 SegmentedButton<String>(
                   segments: const [
-                    ButtonSegment(value: 'single', label: Text('Solo'), icon: Icon(Icons.person)),
-                    ButtonSegment(value: 'multi', label: Text('Grupo'), icon: Icon(Icons.groups)),
+                    ButtonSegment(value: 'single', label: Text('Single Player'), icon: Icon(Icons.person)),
+                    ButtonSegment(value: 'multi', label: Text('Multiplayer'), icon: Icon(Icons.groups)),
                   ],
                   selected: {_mode},
                   onSelectionChanged: (v) {
