@@ -7,7 +7,11 @@ Karaokê para Windows: escolha uma música por categoria, cante e receba uma not
 Precisa do Flutter com suporte a Windows (Visual Studio com "Desktop development with C++")
 e do WebView2, que já vem no Windows 10 e 11.
 
-```sh
+No PowerShell:
+
+```powershell
+# necessário com o Visual Studio novo, por causa do plugin webview_windows
+$env:CL = "/D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS"
 flutter create --platforms=windows --project-name canteai .
 flutter pub get
 flutter run -d windows
