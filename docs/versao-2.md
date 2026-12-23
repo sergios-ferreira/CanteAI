@@ -1,6 +1,6 @@
 # CanteAí versão 2: placar e modos de jogo
 
-Arquitetura combinada, **ainda não implementada**. A versão 1 precisa antes ser testada no projetor.
+**Implementada.** Falta testar no Windows com projetor.
 
 ## Modos
 
@@ -24,32 +24,4 @@ Entre rodadas dá para incluir ou tirar pessoas. Quem chega depois não tem nota
 
 ## Banco
 
-A versão 1 não cria essas tabelas. Na versão 2 o banco sobe para a versão 2 do schema, com `onUpgrade`, sem perder músicas e frases.
-
-```sql
-CREATE TABLE sessions (
-  id INTEGER PRIMARY KEY,
-  mode TEXT NOT NULL CHECK (mode IN ('single', 'multi')),
-  started_at TEXT NOT NULL
-);
-CREATE TABLE singers (
-  id INTEGER PRIMARY KEY,
-  session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
-  name TEXT NOT NULL,
-  active INTEGER NOT NULL DEFAULT 1
-);
-CREATE TABLE performances (
-  id INTEGER PRIMARY KEY,
-  singer_id INTEGER NOT NULL REFERENCES singers(id) ON DELETE CASCADE,
-  video_id INTEGER REFERENCES videos(id) ON DELETE SET NULL,
-  round INTEGER NOT NULL,
-  position INTEGER NOT NULL,
-  score INTEGER CHECK (score BETWEEN 0 AND 100) -- NULL enquanto está na fila
-);
-
--- Placar da noite
-SELECT s.name, ROUND(AVG(p.score), 1) AS media, COUNT(p.score) AS musicas
-FROM singers s JOIN performances p ON p.singer_id = s.id
-WHERE s.session_id = ? AND p.score IS NOT NULL
-GROUP BY s.id ORDER BY media DESC;
-```
+O schema está em `lib/db.dart` (`_createGame`). Um banco da versão 1 é atualizado por `onUpgrade`, sem perder músicas e frases. Há uma noite por modo.

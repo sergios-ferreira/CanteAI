@@ -17,19 +17,136 @@ class Db {
   /// [path] permite usar outro banco (os testes usam um em memória).
   static Future<void> open({String? path}) async {
     sqfliteFfiInit();
-    final dir = await getApplicationSupportDirectory();
+    path ??= p.join((await getApplicationSupportDirectory()).path, 'canteai.db');
     final db = await databaseFactoryFfi.openDatabase(
-      path ?? p.join(dir.path, 'canteai.db'),
+      path,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
-        onCreate: _create,
+        onCreate: (db, version) async {
+          await _create(db);
+          await _createGame(db);
+        },
+        onUpgrade: (db, from, to) async {
+          if (from < 2) await _createGame(db);
+        },
+        singleInstance: path != inMemoryDatabasePath,
       ),
     );
     instance = Db._(db);
   }
 
-  static Future<void> _create(Database db, int version) async {
+  Future<void> close() => _db.close();
+
+  static Future<void> _createGame(Database db) async {
+    await db.execute('''
+      CREATE TABLE sessions (
+        id INTEGER PRIMARY KEY,
+        mode TEXT NOT NULL UNIQUE CHECK (mode IN ('single', 'multi')),
+        round INTEGER NOT NULL DEFAULT 1,
+        started_at TEXT NOT NULL
+      )''');
+    await db.execute('''
+      CREATE TABLE singers (
+        id INTEGER PRIMARY KEY,
+        session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        active INTEGER NOT NULL DEFAULT 1
+      )''');
+    await db.execute('''
+      CREATE TABLE performances (
+        id INTEGER PRIMARY KEY,
+        singer_id INTEGER NOT NULL REFERENCES singers(id) ON DELETE CASCADE,
+        video_id INTEGER REFERENCES videos(id) ON DELETE SET NULL,
+        round INTEGER NOT NULL,
+        score INTEGER CHECK (score BETWEEN 0 AND 100)
+      )''');
+  }
+
+  // --- Jogo: uma noite por modo ('single' ou 'multi') ---
+
+  Future<DbRow> session(String mode) async {
+    final found = await _db.query('sessions', where: 'mode = ?', whereArgs: [mode]);
+    if (found.isNotEmpty) return found.first;
+    await _db.insert('sessions', {'mode': mode, 'started_at': DateTime.now().toIso8601String()});
+    return session(mode);
+  }
+
+  /// Quem está participando, na ordem em que entrou.
+  Future<List<DbRow>> singers(int sessionId) => _db.query('singers',
+      where: 'session_id = ? AND active = 1', whereArgs: [sessionId], orderBy: 'id');
+
+  /// Inclui o cantor; se o nome já existiu na noite, reativa e mantém as notas.
+  Future<void> addSinger(int sessionId, String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    final all = await _db.query('singers', where: 'session_id = ?', whereArgs: [sessionId]);
+    for (final s in all) {
+      if ((s['name'] as String).toLowerCase() == trimmed.toLowerCase()) {
+        await _db.update('singers', {'active': 1}, where: 'id = ?', whereArgs: [s['id']]);
+        return;
+      }
+    }
+    await _db.insert('singers', {'session_id': sessionId, 'name': trimmed});
+  }
+
+  Future<void> removeSinger(int singerId) async {
+    await _db.update('singers', {'active': 0}, where: 'id = ?', whereArgs: [singerId]);
+  }
+
+  /// Primeiro participante que ainda não cantou na rodada; null se todos cantaram.
+  Future<DbRow?> nextSinger(int sessionId, int round) async {
+    final rows = await _db.rawQuery('''
+      SELECT * FROM singers s
+      WHERE s.session_id = ? AND s.active = 1 AND NOT EXISTS (
+        SELECT 1 FROM performances p
+        WHERE p.singer_id = s.id AND p.round = ? AND p.score IS NOT NULL)
+      ORDER BY s.id LIMIT 1''', [sessionId, round]);
+    return rows.firstOrNull;
+  }
+
+  Future<void> nextRound(int sessionId) async {
+    await _db.rawUpdate('UPDATE sessions SET round = round + 1 WHERE id = ?', [sessionId]);
+  }
+
+  Future<void> addScore(int singerId, int videoId, int round, int score) async {
+    await _db.insert('performances',
+        {'singer_id': singerId, 'video_id': videoId, 'round': round, 'score': score});
+  }
+
+  /// Coloca uma música na fila do modo solo (nota vazia até ser cantada).
+  Future<void> enqueue(int singerId, int videoId) async {
+    await _db.insert('performances', {'singer_id': singerId, 'video_id': videoId, 'round': 1});
+  }
+
+  /// Fila pendente, com os dados do vídeo e o id do item em `queue_id`.
+  Future<List<DbRow>> queue(int singerId) => _db.rawQuery('''
+      SELECT v.*, p.id AS queue_id FROM performances p
+      JOIN videos v ON v.id = p.video_id
+      WHERE p.singer_id = ? AND p.score IS NULL ORDER BY p.id''', [singerId]);
+
+  Future<void> scoreQueued(int queueId, int score) async {
+    await _db.update('performances', {'score': score}, where: 'id = ?', whereArgs: [queueId]);
+  }
+
+  /// Placar pela média, para não prejudicar quem chegou depois.
+  Future<List<DbRow>> ranking(int sessionId) => _db.rawQuery('''
+      SELECT s.name, AVG(p.score) AS average, COUNT(p.score) AS songs
+      FROM singers s JOIN performances p ON p.singer_id = s.id
+      WHERE s.session_id = ? AND p.score IS NOT NULL
+      GROUP BY s.id ORDER BY average DESC, songs DESC, s.name''', [sessionId]);
+
+  /// Zera notas, fila e rodada. Os participantes continuam.
+  Future<void> resetScores(int sessionId) async {
+    await _db.transaction((txn) async {
+      await txn.delete('performances',
+          where: 'singer_id IN (SELECT id FROM singers WHERE session_id = ?)',
+          whereArgs: [sessionId]);
+      await txn.update('sessions', {'round': 1}, where: 'id = ?', whereArgs: [sessionId]);
+    });
+  }
+
+  static Future<void> _create(Database db) async {
     await db.execute('CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT NOT NULL)');
     await db.execute('''
       CREATE TABLE videos (

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../db.dart';
-import '../youtube.dart';
+import '../sing.dart';
+import '../video_card.dart';
 import 'manage.dart';
-import 'player.dart';
+import 'party.dart';
+import 'picker.dart';
 
 /// Home no estilo Netflix: uma linha por categoria, rolando para o lado.
 class HomeScreen extends StatefulWidget {
@@ -38,6 +40,11 @@ class _HomeScreenState extends State<HomeScreen> {
     await _load();
   }
 
+  Future<void> _search() async {
+    final video = await pickSong(context);
+    if (video != null && mounted) await sing(context, video);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -45,6 +52,16 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('CanteAí',
             style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: Color(0xFFFF2E88))),
         actions: [
+          TextButton.icon(
+            onPressed: _search,
+            icon: const Icon(Icons.search),
+            label: const Text('Buscar'),
+          ),
+          TextButton.icon(
+            onPressed: () => _open(const PartyScreen()),
+            icon: const Icon(Icons.emoji_events),
+            label: const Text('Placar'),
+          ),
           TextButton.icon(
             onPressed: () => _open(const ManageScreen()),
             icon: const Icon(Icons.settings),
@@ -79,84 +96,12 @@ class _HomeScreenState extends State<HomeScreen> {
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           itemCount: videos.length,
-          itemBuilder: (_, i) => _VideoCard(
+          itemBuilder: (_, i) => VideoCard(
             video: videos[i],
-            onTap: () => _open(PlayerScreen(video: videos[i])),
+            onTap: () => sing(context, videos[i]),
           ),
         ),
       ),
     ];
-  }
-}
-
-class _VideoCard extends StatefulWidget {
-  const _VideoCard({required this.video, required this.onTap});
-
-  final DbRow video;
-  final VoidCallback onTap;
-
-  @override
-  State<_VideoCard> createState() => _VideoCardState();
-}
-
-class _VideoCardState extends State<_VideoCard> {
-  bool _focused = false;
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final video = widget.video;
-    final active = _focused || _hovered;
-    return Padding(
-      padding: const EdgeInsets.all(8),
-      child: InkWell(
-        onTap: widget.onTap,
-        onFocusChange: (v) => setState(() => _focused = v),
-        onHover: (v) => setState(() => _hovered = v),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          width: 300,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-                width: 3, color: active ? const Color(0xFF00E5FF) : Colors.transparent),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(9),
-                child: Image.network(
-                  thumbnailUrl(video['youtube_id'] as String),
-                  height: 165,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    height: 165,
-                    decoration: const BoxDecoration(
-                        gradient: LinearGradient(colors: [Color(0xFF6A1B9A), Color(0xFFFF2E88)])),
-                    child: const Center(child: Icon(Icons.mic, size: 56)),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-                child: Text(video['title'] as String,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(video['artist'] as String,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white60)),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }

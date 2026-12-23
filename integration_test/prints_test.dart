@@ -33,6 +33,15 @@ void main() {
       }
     }
 
+    final session = (await Db.instance.session('multi'))['id'] as int;
+    final video = (await Db.instance.videos()).first['id'] as int;
+    for (final (name, score) in [('Ana', 87), ('Bruno', 64), ('Carla', 92)]) {
+      await Db.instance.addSinger(session, name);
+      final singer = (await Db.instance.singers(session)).last['id'] as int;
+      await Db.instance.addScore(singer, video, 1, score);
+    }
+    await Db.instance.nextRound(session);
+
     final key = GlobalKey();
     await tester.pumpWidget(RepaintBoundary(key: key, child: const CanteAiApp()));
 
@@ -53,6 +62,15 @@ void main() {
     }
 
     await shot('1-inicio');
+
+    await tester.tap(find.text('Placar'));
+    await shot('8-placar');
+    await tester.tap(find.textContaining('Vez de'));
+    await shot('9-escolher-musica');
+    await tester.pageBack();
+    await settle();
+    await tester.pageBack();
+    await settle();
 
     await tester.tap(find.text('Gerenciar'));
     await shot('2-gerenciar-musicas');

@@ -7,7 +7,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:webview_windows/webview_windows.dart';
 
 import '../db.dart';
-import 'result.dart';
 
 /// O YouTube recusa páginas sem origem (erro 153), então a página é servida
 /// por um host virtual em vez de ser carregada como texto.
@@ -78,7 +77,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (!mounted || _finished) return;
     if (message == 'ended') {
       _finished = true;
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ResultScreen()));
+      Navigator.pop(context, true);
     } else if ('$message'.startsWith('error:')) {
       setState(() => _error =
           'O YouTube não deixou tocar este vídeo ($message). Tente outro link da mesma música.');

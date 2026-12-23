@@ -22,6 +22,8 @@ O primeiro comando gera a pasta `windows/`.
 ## Como usar
 
 - **Gerenciar**: cadastra categorias, músicas (cole o link e clique na lupa) e frases.
+- **Buscar**: acha a música por título, artista ou categoria.
+- **Placar**: modo **Solo** (seu nome e uma fila de músicas) ou **Grupo** (rodadas, cada um escolhe na sua vez). O ranking é pela média e pode ser zerado.
 - **F11**: tela cheia, para o projetor.
 - **Setas e Enter**: navegam pela lista.
 
@@ -31,7 +33,7 @@ A cada push na `main`, o GitHub compila, testa e publica as telas no branch `pri
 
 ## O que fica salvo
 
-Só categorias, título, artista, ID do vídeo e frases, em um SQLite local.
+Categorias, título, artista, ID do vídeo, frases, nomes e notas da noite, em um SQLite local.
 O vídeo toca online pelo player oficial do YouTube.
 
 ## Notas

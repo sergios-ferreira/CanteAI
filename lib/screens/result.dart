@@ -8,9 +8,12 @@ import '../score.dart';
 
 class ResultScreen extends StatefulWidget {
   /// [score] fixa a nota (usado nos testes); sem ele, é sorteada.
-  const ResultScreen({super.key, this.score});
+  const ResultScreen({super.key, this.score, this.singer});
 
   final int? score;
+
+  /// Nome de quem cantou, nos modos com placar.
+  final String? singer;
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -61,6 +64,9 @@ class _ResultScreenState extends State<ResultScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              if (widget.singer != null)
+                Text(widget.singer!,
+                    style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold)),
               TweenAnimationBuilder<int>(
                 tween: IntTween(begin: 0, end: _score),
                 duration: const Duration(seconds: 2),
@@ -76,7 +82,8 @@ class _ResultScreenState extends State<ResultScreen> {
               FilledButton(
                 autofocus: true,
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Próxima música', style: TextStyle(fontSize: 22)),
+                child: Text(widget.singer == null ? 'Próxima música' : 'Continuar',
+                    style: const TextStyle(fontSize: 22)),
               ),
             ],
           ),
