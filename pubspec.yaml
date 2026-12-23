@@ -1,0 +1,30 @@
+name: canteai
+description: Karaokê para Windows com vídeos do YouTube.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  audioplayers: ^6.1.0
+  http: ^1.2.0
+  path: ^1.9.0
+  path_provider: ^2.1.0
+  sqflite_common_ffi: ^2.3.4
+  webview_windows: ^0.4.0
+  window_manager: ">=0.4.0 <1.0.0"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ">=4.0.0 <7.0.0"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/sounds/

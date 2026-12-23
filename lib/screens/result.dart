@@ -1,0 +1,87 @@
+import 'dart:math';
+
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/material.dart';
+
+import '../db.dart';
+import '../score.dart';
+
+class ResultScreen extends StatefulWidget {
+  /// [score] fixa a nota (usado nos testes); sem ele, é sorteada.
+  const ResultScreen({super.key, this.score});
+
+  final int? score;
+
+  @override
+  State<ResultScreen> createState() => _ResultScreenState();
+}
+
+class _ResultScreenState extends State<ResultScreen> {
+  late final _score = widget.score ?? Random().nextInt(101);
+  final _audio = AudioPlayer();
+  String _phrase = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _reveal();
+  }
+
+  Future<void> _reveal() async {
+    final band = Band.of(_score);
+    final phrases = await Db.instance.phrases(band);
+    if (!mounted) return;
+    if (phrases.isNotEmpty) {
+      setState(() => _phrase = phrases[Random().nextInt(phrases.length)]['text'] as String);
+    }
+    try {
+      await _audio.play(AssetSource(band.sound));
+    } catch (e) {
+      debugPrint('Sem áudio: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    _audio.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (Band.of(_score)) {
+      Band.high => const Color(0xFF39FF88),
+      Band.mid => const Color(0xFFFFD23F),
+      Band.low => const Color(0xFFFF4D4D),
+    };
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TweenAnimationBuilder<int>(
+                tween: IntTween(begin: 0, end: _score),
+                duration: const Duration(seconds: 2),
+                builder: (_, value, __) => Text('$value',
+                    style: TextStyle(
+                        fontSize: 200,
+                        fontWeight: FontWeight.w900,
+                        color: color,
+                        shadows: [Shadow(color: color, blurRadius: 40)])),
+              ),
+              Text(_phrase, textAlign: TextAlign.center, style: const TextStyle(fontSize: 40)),
+              const SizedBox(height: 48),
+              FilledButton(
+                autofocus: true,
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Próxima música', style: TextStyle(fontSize: 22)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
