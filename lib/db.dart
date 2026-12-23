@@ -21,14 +21,16 @@ class Db {
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 2,
+        version: 3,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
           await _createGame(db);
+          await _addTotalRounds(db);
         },
         onUpgrade: (db, from, to) async {
           if (from < 2) await _createGame(db);
+          if (from < 3) await _addTotalRounds(db);
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
@@ -63,6 +65,10 @@ class Db {
       )''');
   }
 
+  /// No Multiplayer, rodadas = quantas músicas cada pessoa canta.
+  static Future<void> _addTotalRounds(Database db) => db
+      .execute('ALTER TABLE sessions ADD COLUMN total_rounds INTEGER NOT NULL DEFAULT 3');
+
   // --- Jogo: uma noite por modo ('single' ou 'multi') ---
 
   Future<DbRow> session(String mode) async {
@@ -91,22 +97,67 @@ class Db {
   }
 
   Future<void> removeSinger(int singerId) async {
+    // A fila pendente sai junto; as notas já dadas ficam no placar.
+    await _db.delete('performances', where: 'singer_id = ? AND score IS NULL', whereArgs: [singerId]);
     await _db.update('singers', {'active': 0}, where: 'id = ?', whereArgs: [singerId]);
   }
 
-  /// Primeiro participante que ainda não cantou na rodada; null se todos cantaram.
-  Future<DbRow?> nextSinger(int sessionId, int round) async {
-    final rows = await _db.rawQuery('''
-      SELECT * FROM singers s
-      WHERE s.session_id = ? AND s.active = 1 AND NOT EXISTS (
-        SELECT 1 FROM performances p
-        WHERE p.singer_id = s.id AND p.round = ? AND p.score IS NOT NULL)
-      ORDER BY s.id LIMIT 1''', [sessionId, round]);
-    return rows.firstOrNull;
+  // --- Multiplayer ---
+
+  Future<void> setTotalRounds(int sessionId, int total) async {
+    await _db.update('sessions', {'total_rounds': total}, where: 'id = ?', whereArgs: [sessionId]);
+    await _db.delete('performances',
+        where: 'score IS NULL AND round > ? AND '
+            'singer_id IN (SELECT id FROM singers WHERE session_id = ?)',
+        whereArgs: [total, sessionId]);
   }
 
-  Future<void> nextRound(int sessionId) async {
-    await _db.rawUpdate('UPDATE sessions SET round = round + 1 WHERE id = ?', [sessionId]);
+  /// A menor rodada com música pendente; sem pendências, a seguinte à última cantada.
+  Future<int> currentRound(int sessionId) async {
+    final row = (await _db.rawQuery('''
+      SELECT MIN(CASE WHEN p.score IS NULL AND s.active = 1 THEN p.round END) AS pending,
+             MAX(CASE WHEN p.score IS NOT NULL THEN p.round END) AS done
+      FROM performances p JOIN singers s ON s.id = p.singer_id
+      WHERE s.session_id = ?''', [sessionId]))
+        .first;
+    return row['pending'] as int? ?? ((row['done'] as int? ?? 0) + 1);
+  }
+
+  /// Tudo que foi escolhido ou cantado na noite.
+  Future<List<DbRow>> plan(int sessionId) => _db.rawQuery('''
+      SELECT p.id, p.singer_id, p.round, p.score, p.video_id, v.title
+      FROM performances p JOIN singers s ON s.id = p.singer_id
+      LEFT JOIN videos v ON v.id = p.video_id
+      WHERE s.session_id = ? ORDER BY p.round, p.singer_id''', [sessionId]);
+
+  /// Rodadas, da atual até a última, em que a pessoa ainda não escolheu música.
+  Future<List<int>> missingRounds(int sessionId, int singerId, int total) async {
+    final current = await currentRound(sessionId);
+    final taken = await _db.query('performances',
+        columns: ['round'],
+        where: 'singer_id = ? AND (score IS NOT NULL OR video_id IS NOT NULL)',
+        whereArgs: [singerId]);
+    final rounds = taken.map((r) => r['round']).toSet();
+    return [
+      for (var r = current; r <= total; r++)
+        if (!rounds.contains(r)) r
+    ];
+  }
+
+  Future<void> pick(int singerId, int videoId, int round) async {
+    await _db.insert('performances', {'singer_id': singerId, 'video_id': videoId, 'round': round});
+  }
+
+  /// Próxima apresentação: rodada por rodada, na ordem de entrada das pessoas.
+  Future<DbRow?> nextTurn(int sessionId) async {
+    final rows = await _db.rawQuery('''
+      SELECT v.*, p.id AS queue_id, p.round, s.id AS singer_id, s.name AS singer
+      FROM performances p
+      JOIN singers s ON s.id = p.singer_id
+      JOIN videos v ON v.id = p.video_id
+      WHERE s.session_id = ? AND s.active = 1 AND p.score IS NULL
+      ORDER BY p.round, s.id LIMIT 1''', [sessionId]);
+    return rows.firstOrNull;
   }
 
   Future<void> addScore(int singerId, int videoId, int round, int score) async {
@@ -130,11 +181,12 @@ class Db {
   }
 
   /// Placar pela média, para não prejudicar quem chegou depois.
-  Future<List<DbRow>> ranking(int sessionId) => _db.rawQuery('''
-      SELECT s.name, AVG(p.score) AS average, COUNT(p.score) AS songs
+  /// [maxRound] devolve o placar como estava ao fim daquela rodada.
+  Future<List<DbRow>> ranking(int sessionId, {int? maxRound}) => _db.rawQuery('''
+      SELECT s.id, s.name, AVG(p.score) AS average, COUNT(p.score) AS songs
       FROM singers s JOIN performances p ON p.singer_id = s.id
-      WHERE s.session_id = ? AND p.score IS NOT NULL
-      GROUP BY s.id ORDER BY average DESC, songs DESC, s.name''', [sessionId]);
+      WHERE s.session_id = ? AND p.score IS NOT NULL AND p.round <= ?
+      GROUP BY s.id ORDER BY average DESC, songs DESC, s.name''', [sessionId, maxRound ?? 1000]);
 
   /// Ranking do Single Player: as músicas da própria pessoa, da maior nota para a menor.
   Future<List<DbRow>> songRanking(int singerId) => _db.rawQuery('''
@@ -148,13 +200,12 @@ class Db {
     await _db.delete('performances', where: 'singer_id = ?', whereArgs: [singerId]);
   }
 
-  /// Zera notas, fila e rodada. Os participantes continuam.
+  /// Zera notas e escolhas. Os participantes continuam.
   Future<void> resetScores(int sessionId) async {
     await _db.transaction((txn) async {
       await txn.delete('performances',
           where: 'singer_id IN (SELECT id FROM singers WHERE session_id = ?)',
           whereArgs: [sessionId]);
-      await txn.update('sessions', {'round': 1}, where: 'id = ?', whereArgs: [sessionId]);
     });
   }
 

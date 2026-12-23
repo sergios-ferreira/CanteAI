@@ -10,12 +10,14 @@
 
 ## Multiplayer
 
-- Várias pessoas, em rodadas.
-- Em cada rodada, cada pessoa escolhe e canta **uma** música.
-- A rodada fecha quando todos cantaram.
-- Entre rodadas dá para incluir ou tirar pessoas.
-- O ranking compara as pessoas pela média, para não prejudicar quem chegou depois.
-- Zerar apaga as notas e volta para a rodada 1. Os nomes continuam.
+- Várias pessoas. Define-se a quantidade de rodadas (padrão 3), que é quantas músicas cada um canta.
+- Cada pessoa escolhe todas as suas músicas antes; a quantidade é igual para todos.
+- O canto é alternado: todos cantam a 1ª música, depois todos a 2ª, e assim por diante.
+- Ao fim de cada música: nota, posição e se subiu, desceu ou manteve.
+- Ao fim de cada rodada: ranking com nota por rodada, média e movimento.
+- Quem entra depois escolhe só as rodadas que faltam; as perdidas ficam com **X** e não contam na média.
+- O ranking compara as pessoas pela média.
+- Zerar apaga notas e escolhas. Os nomes continuam.
 
 ## Valem para os dois
 

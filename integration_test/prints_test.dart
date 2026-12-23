@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:canteai/db.dart';
 import 'package:canteai/main.dart';
 import 'package:canteai/screens/result.dart';
+import 'package:canteai/screens/round_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,12 +36,19 @@ void main() {
 
     final session = (await Db.instance.session('multi'))['id'] as int;
     final video = (await Db.instance.videos()).first['id'] as int;
-    for (final (name, score) in [('Ana', 87), ('Bruno', 64), ('Carla', 92)]) {
+    final ids = <int>[];
+    for (final name in ['Ana', 'Bruno', 'Carla']) {
       await Db.instance.addSinger(session, name);
-      final singer = (await Db.instance.singers(session)).last['id'] as int;
-      await Db.instance.addScore(singer, video, 1, score);
+      ids.add((await Db.instance.singers(session)).last['id'] as int);
     }
-    await Db.instance.nextRound(session);
+    // Duas rodadas cantadas; a terceira está escolhida.
+    for (final (i, scores) in [(0, [87, 41]), (1, [64, 93]), (2, [92, 70])]) {
+      await Db.instance.addScore(ids[i], video, 1, scores[0]);
+      await Db.instance.addScore(ids[i], video, 2, scores[1]);
+      await Db.instance.pick(ids[i], video, 3);
+    }
+    // Duda chega na terceira rodada e ainda vai escolher.
+    await Db.instance.addSinger(session, 'Duda');
 
     final solo = (await Db.instance.session('single'))['id'] as int;
     await Db.instance.addSinger(solo, 'Duda');
@@ -76,7 +84,9 @@ void main() {
     await shot('10-single-player');
     await tester.tap(find.text('Multiplayer'));
     await settle();
-    await tester.tap(find.textContaining('Vez de'));
+    await tester.ensureVisible(find.textContaining('Escolher 1'));
+    await settle();
+    await tester.tap(find.textContaining('Escolher 1'));
     await shot('9-escolher-musica');
     await tester.pageBack();
     await settle();
@@ -95,6 +105,12 @@ void main() {
     await shot('4-frases');
 
     final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
+    navigator.push(MaterialPageRoute<void>(
+        builder: (_) => RoundSummaryScreen(sessionId: session, round: 2)));
+    await shot('11-fim-da-rodada');
+    navigator.pop();
+    await settle();
+
     var n = 5;
     for (final score in [93, 64, 18]) {
       navigator.push(MaterialPageRoute<void>(builder: (_) => ResultScreen(score: score)));

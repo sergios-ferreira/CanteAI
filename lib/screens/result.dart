@@ -8,12 +8,15 @@ import '../score.dart';
 
 class ResultScreen extends StatefulWidget {
   /// [score] fixa a nota (usado nos testes); sem ele, é sorteada.
-  const ResultScreen({super.key, this.score, this.singer});
+  const ResultScreen({super.key, this.score, this.singer, this.note});
 
   final int? score;
 
   /// Nome de quem cantou, nos modos com placar.
   final String? singer;
+
+  /// Posição no ranking, no Multiplayer.
+  final String? note;
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -78,6 +81,12 @@ class _ResultScreenState extends State<ResultScreen> {
                         shadows: [Shadow(color: color, blurRadius: 40)])),
               ),
               Text(_phrase, textAlign: TextAlign.center, style: const TextStyle(fontSize: 40)),
+              if (widget.note != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 24),
+                  child: Text(widget.note!,
+                      style: const TextStyle(fontSize: 32, color: Color(0xFF00E5FF))),
+                ),
               const SizedBox(height: 48),
               FilledButton(
                 autofocus: true,

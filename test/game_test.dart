@@ -1,4 +1,5 @@
 import 'package:canteai/db.dart';
+import 'package:canteai/movement.dart';
 import 'package:canteai/search.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -14,49 +15,70 @@ void main() {
     return (await Db.instance.videos()).last['id'] as int;
   }
 
-  test('rodadas, quem chega depois e placar pela média', () async {
+  Future<int> join(int session, String name) async {
+    await Db.instance.addSinger(session, name);
+    return (await Db.instance.singers(session)).last['id'] as int;
+  }
+
+  Future<String> play(int session, int score) async {
+    final turn = (await Db.instance.nextTurn(session))!;
+    await Db.instance.scoreQueued(turn['queue_id'] as int, score);
+    return '${turn['singer']} ${turn['round']}';
+  }
+
+  test('rodadas alternadas, quem chega depois e movimento no ranking', () async {
     final db = Db.instance;
     final video = await newVideo();
     final session = (await db.session('multi'))['id'] as int;
-    await db.addSinger(session, 'Ana');
-    await db.addSinger(session, 'Bia');
+    await db.setTotalRounds(session, 2);
+    final ana = await join(session, 'Ana');
+    final bia = await join(session, 'Bia');
+    for (final singer in [ana, bia]) {
+      for (final round in await db.missingRounds(session, singer, 2)) {
+        await db.pick(singer, video, round);
+      }
+      expect(await db.missingRounds(session, singer, 2), isEmpty);
+    }
 
-    var next = (await db.nextSinger(session, 1))!;
-    expect(next['name'], 'Ana');
-    await db.addScore(next['id'] as int, video, 1, 60);
-    next = (await db.nextSinger(session, 1))!;
-    expect(next['name'], 'Bia');
-    await db.addScore(next['id'] as int, video, 1, 70);
-    expect(await db.nextSinger(session, 1), isNull);
+    expect(await play(session, 60), 'Ana 1');
+    expect(await play(session, 70), 'Bia 1');
+    expect(await db.currentRound(session), 2);
 
-    await db.nextRound(session);
-    expect((await db.session('multi'))['round'], 2);
-    await db.addSinger(session, 'Caio');
-    final caio = (await db.singers(session)).last['id'] as int;
-    await db.addScore(caio, video, 2, 90);
+    final caio = await join(session, 'Caio');
+    expect(await db.missingRounds(session, caio, 2), [2]);
+    await db.pick(caio, video, 2);
 
-    final ranking = await db.ranking(session);
-    expect(ranking.map((r) => r['name']), ['Caio', 'Bia', 'Ana']);
-    expect(ranking.first['songs'], 1);
+    final before = await db.ranking(session);
+    expect(await play(session, 90), 'Ana 2');
+    final after = await db.ranking(session);
+    expect(movement(before, after, ana), 1);
+    expect(movement(before, after, bia), -1);
+    expect(await play(session, 10), 'Bia 2');
+    expect(await play(session, 99), 'Caio 2');
+    expect(await db.nextTurn(session), isNull);
+    expect(await db.currentRound(session), 3);
+    expect((await db.ranking(session)).map((r) => r['name']), ['Caio', 'Ana', 'Bia']);
+    expect(await db.ranking(session, maxRound: 1), hasLength(2));
   });
 
-  test('sair e voltar mantém as notas; resetar zera tudo menos os nomes', () async {
+  test('sair apaga só a fila; voltar mantém as notas; resetar mantém os nomes', () async {
     final db = Db.instance;
     final video = await newVideo();
     final session = (await db.session('multi'))['id'] as int;
-    await db.addSinger(session, 'Ana');
-    final ana = (await db.singers(session)).single['id'] as int;
-    await db.addScore(ana, video, 1, 80);
+    final ana = await join(session, 'Ana');
+    await db.pick(ana, video, 1);
+    await db.pick(ana, video, 2);
+    await play(session, 80);
     await db.removeSinger(ana);
     expect(await db.singers(session), isEmpty);
+    expect(await db.plan(session), hasLength(1));
     await db.addSinger(session, ' ana ');
     expect((await db.singers(session)).single['id'], ana);
     expect(await db.ranking(session), hasLength(1));
 
-    await db.nextRound(session);
     await db.resetScores(session);
     expect(await db.ranking(session), isEmpty);
-    expect((await db.session('multi'))['round'], 1);
+    expect(await db.currentRound(session), 1);
     expect(await db.singers(session), hasLength(1));
   });
 
