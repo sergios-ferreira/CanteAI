@@ -19,6 +19,7 @@ class _PartyScreenState extends State<PartyScreen> {
   List<DbRow> _singers = [];
   List<DbRow> _queue = [];
   List<DbRow> _ranking = [];
+  List<DbRow> _songs = [];
   DbRow? _next;
 
   bool get _solo => _mode == 'single';
@@ -44,7 +45,10 @@ class _PartyScreenState extends State<PartyScreen> {
     final queue = mode == 'single' && singers.isNotEmpty
         ? await db.queue(singers.last['id'] as int)
         : <DbRow>[];
-    final ranking = await db.ranking(id);
+    final ranking = mode == 'multi' ? await db.ranking(id) : <DbRow>[];
+    final songs = mode == 'single' && singers.isNotEmpty
+        ? await db.songRanking(singers.last['id'] as int)
+        : <DbRow>[];
     final next = await db.nextSinger(id, session['round'] as int);
     // Ignora a resposta se o modo mudou enquanto carregava.
     if (!mounted || mode != _mode) return;
@@ -53,6 +57,7 @@ class _PartyScreenState extends State<PartyScreen> {
       _singers = singers;
       _queue = queue;
       _ranking = ranking;
+      _songs = songs;
       _next = next;
     });
   }
@@ -108,8 +113,12 @@ class _PartyScreenState extends State<PartyScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Zerar a pontuação da noite?'),
-        content: const Text('Notas, fila e rodadas deste modo são apagadas. Os nomes continuam.'),
+        title: Text(_solo
+            ? 'Zerar a pontuação de ${_singers.last['name']}?'
+            : 'Zerar a pontuação da noite?'),
+        content: Text(_solo
+            ? 'As notas e a fila desta pessoa são apagadas.'
+            : 'As notas e rodadas do Multiplayer são apagadas. Os nomes continuam.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Zerar')),
@@ -117,7 +126,11 @@ class _PartyScreenState extends State<PartyScreen> {
       ),
     );
     if (ok != true) return;
-    await Db.instance.resetScores(_session!['id'] as int);
+    if (_solo) {
+      await Db.instance.resetSinger(_singers.last['id'] as int);
+    } else {
+      await Db.instance.resetScores(_session!['id'] as int);
+    }
     await _load();
   }
 
@@ -169,6 +182,10 @@ class _PartyScreenState extends State<PartyScreen> {
     if (_singers.isEmpty) return [const Text('Digite o seu nome para começar.')];
     return [
       _heading('Fila de ${_singers.last['name']}'),
+      if (_queue.isEmpty)
+        Text(_songs.isEmpty
+            ? 'Adicione as músicas que quiser cantar.'
+            : 'Lista concluída! Veja o seu ranking ao lado.'),
       for (final v in _queue)
         ListTile(
           leading: const Icon(Icons.music_note),
@@ -191,6 +208,38 @@ class _PartyScreenState extends State<PartyScreen> {
         ],
       ),
     ];
+  }
+
+  Widget _soloBoard() {
+    final name = _singers.isEmpty ? null : _singers.last['name'];
+    final total = _songs.fold<int>(0, (sum, s) => sum + (s['score'] as int));
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        _heading(name == null ? 'Meu ranking' : 'Ranking de $name'),
+        if (_songs.isEmpty)
+          const Text('Nenhuma música cantada ainda.')
+        else
+          Text('Média: ${(total / _songs.length).toStringAsFixed(1)} em ${_songs.length} música(s)',
+              style: const TextStyle(fontSize: 20)),
+        for (var i = 0; i < _songs.length; i++)
+          ListTile(
+            leading: CircleAvatar(child: Text('${i + 1}')),
+            title: Text(_songs[i]['title'] as String, style: const TextStyle(fontSize: 20)),
+            trailing: Text('${_songs[i]['score']}',
+                style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
+          ),
+        const SizedBox(height: 16),
+        if (_songs.isNotEmpty)
+          Align(
+            child: OutlinedButton.icon(
+              onPressed: _reset,
+              icon: const Icon(Icons.restart_alt),
+              label: const Text('Zerar minha pontuação'),
+            ),
+          ),
+      ],
+    );
   }
 
   Widget _scoreboard() {
@@ -242,6 +291,7 @@ class _PartyScreenState extends State<PartyScreen> {
                       _singers = [];
                       _queue = [];
                       _ranking = [];
+                      _songs = [];
                       _next = null;
                     });
                     _load();
@@ -265,7 +315,7 @@ class _PartyScreenState extends State<PartyScreen> {
             ),
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: _scoreboard()),
+          Expanded(child: _solo ? _soloBoard() : _scoreboard()),
         ],
       ),
     );

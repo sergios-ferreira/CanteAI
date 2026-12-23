@@ -77,6 +77,24 @@ void main() {
     expect(await db.ranking(multi), isEmpty);
   });
 
+  test('single player: ranking e reset são só da própria pessoa', () async {
+    final db = Db.instance;
+    final video = await newVideo();
+    final solo = (await db.session('single'))['id'] as int;
+    await db.addSinger(solo, 'Ana');
+    final ana = (await db.singers(solo)).single['id'] as int;
+    await db.addSinger(solo, 'Bia');
+    final bia = (await db.singers(solo)).last['id'] as int;
+    await db.addScore(ana, video, 1, 40);
+    await db.addScore(ana, video, 1, 90);
+    await db.addScore(bia, video, 1, 70);
+
+    expect((await db.songRanking(ana)).map((r) => r['score']), [90, 40]);
+    await db.resetSinger(ana);
+    expect(await db.songRanking(ana), isEmpty);
+    expect(await db.songRanking(bia), hasLength(1));
+  });
+
   test('busca ignora acentos e maiúsculas', () {
     expect(matchesQuery('EVIDENCIAS', ['Evidências', 'Chitãozinho']), isTrue);
     expect(matchesQuery('xororo', ['Evidências', 'Xororó']), isTrue);

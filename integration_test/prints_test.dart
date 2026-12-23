@@ -42,6 +42,13 @@ void main() {
     }
     await Db.instance.nextRound(session);
 
+    final solo = (await Db.instance.session('single'))['id'] as int;
+    await Db.instance.addSinger(solo, 'Duda');
+    final duda = (await Db.instance.singers(solo)).single['id'] as int;
+    for (final score in [71, 95, 38]) {
+      await Db.instance.addScore(duda, video, 1, score);
+    }
+
     final key = GlobalKey();
     await tester.pumpWidget(RepaintBoundary(key: key, child: const CanteAiApp()));
 
@@ -65,6 +72,10 @@ void main() {
 
     await tester.tap(find.text('Placar'));
     await shot('8-placar');
+    await tester.tap(find.text('Single Player'));
+    await shot('10-single-player');
+    await tester.tap(find.text('Multiplayer'));
+    await settle();
     await tester.tap(find.textContaining('Vez de'));
     await shot('9-escolher-musica');
     await tester.pageBack();

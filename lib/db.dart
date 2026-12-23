@@ -136,6 +136,18 @@ class Db {
       WHERE s.session_id = ? AND p.score IS NOT NULL
       GROUP BY s.id ORDER BY average DESC, songs DESC, s.name''', [sessionId]);
 
+  /// Ranking do Single Player: as músicas da própria pessoa, da maior nota para a menor.
+  Future<List<DbRow>> songRanking(int singerId) => _db.rawQuery('''
+      SELECT COALESCE(v.title, 'Música apagada') AS title, p.score
+      FROM performances p LEFT JOIN videos v ON v.id = p.video_id
+      WHERE p.singer_id = ? AND p.score IS NOT NULL
+      ORDER BY p.score DESC, p.id''', [singerId]);
+
+  /// Zera as notas e a fila de uma pessoa só.
+  Future<void> resetSinger(int singerId) async {
+    await _db.delete('performances', where: 'singer_id = ?', whereArgs: [singerId]);
+  }
+
   /// Zera notas, fila e rodada. Os participantes continuam.
   Future<void> resetScores(int sessionId) async {
     await _db.transaction((txn) async {
