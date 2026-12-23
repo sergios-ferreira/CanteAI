@@ -12,7 +12,7 @@ class Db {
   Db._(this._db);
 
   final Database _db;
-  static late final Db instance;
+  static late Db instance;
 
   /// [path] permite usar outro banco (os testes usam um em memória).
   static Future<void> open({String? path}) async {
