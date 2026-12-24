@@ -77,7 +77,7 @@ class _ResultScreenState extends State<ResultScreen> {
           const ColoredBox(color: Color(0x88000000)),
           // Nota muito boa (80 ou mais): fogos.
           if (_landed && Band.of(_score) == Band.high) Fireworks(color: color),
-          if (_landed && Band.of(_score) == Band.mid) const Confetti(),
+          if (_landed && Band.of(_score) == Band.mid) const DudFirework(),
           if (_landed && Band.of(_score) == Band.low) const Tomatoes(),
           Center(
         child: SingleChildScrollView(

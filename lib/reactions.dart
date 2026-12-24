@@ -29,73 +29,94 @@ class _OnceState extends State<_Once> with SingleTickerProviderStateMixin {
       );
 }
 
-/// Nota média: chuva curta de confete.
-class Confetti extends StatelessWidget {
-  const Confetti({super.key});
+/// Nota média: o foguete sobe, engasga e solta só umas faíscas murchas.
+class DudFirework extends StatelessWidget {
+  const DudFirework({super.key});
 
   @override
   Widget build(BuildContext context) => _Once(
-      duration: const Duration(seconds: 4), painter: (a) => _ConfettiPainter(a));
+      duration: const Duration(seconds: 5), painter: (a) => _DudPainter(a));
 }
 
-typedef _Paper = ({
-  double x,
-  double delay,
-  double speed,
-  double sway,
-  double spin,
-  Color color
-});
-
-class _ConfettiPainter extends CustomPainter {
-  _ConfettiPainter(this.animation) : super(repaint: animation);
+class _DudPainter extends CustomPainter {
+  _DudPainter(this.animation) : super(repaint: animation);
 
   final Animation<double> animation;
 
-  static const _colors = [
-    Color(0xFFFFD23F),
-    Color(0xFFFF2E88),
-    Color(0xFF00E5FF),
-    Color(0xFFF6F2FA),
-  ];
+  static const _gold = Color(0xFFFFD23F);
+  static const _rise = 1.0;
+  static const _cough = 0.8;
 
-  final List<_Paper> _papers = () {
-    final r = Random();
-    return [
-      for (var i = 0; i < 110; i++)
-        (
-          x: r.nextDouble(),
-          delay: r.nextDouble() * 1.2,
-          speed: 0.38 + r.nextDouble() * 0.3,
-          sway: r.nextDouble() * 2 * pi,
-          spin: 3 + r.nextDouble() * 6,
-          color: _colors[i % _colors.length],
-        )
-    ];
-  }();
+  // Onde cada foguete engasga (fração da tela) e quando é lançado.
+  static const _rockets = [
+    (x: 0.18, y: 0.38, start: 0.0),
+    (x: 0.82, y: 0.30, start: 0.9),
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final now = animation.value * 4;
-    // Some aos poucos no último segundo.
-    final alpha = (4 - now).clamp(0.0, 1.0);
-    for (final p in _papers) {
-      final t = now - p.delay;
+    final now = animation.value * 5;
+    for (final r in _rockets) {
+      final t = now - r.start;
       if (t < 0) continue;
-      final y = -0.05 + t * p.speed;
-      canvas.save();
-      canvas.translate(
-          p.x * size.width + sin(t * 3 + p.sway) * 18, y * size.height);
-      canvas.rotate(t * p.spin * 0.4 + p.sway);
-      canvas.drawRect(
-          Rect.fromCenter(center: Offset.zero, width: 12, height: 7 * cos(t * p.spin).abs() + 1),
-          Paint()..color = p.color.withValues(alpha: alpha));
-      canvas.restore();
+      final top = Offset(r.x * size.width, r.y * size.height);
+      if (t < _rise) {
+        // Subida cada vez mais lenta e torta.
+        Offset at(double time) {
+          final k = 1 - pow(1 - time / _rise, 2).toDouble();
+          return Offset(top.dx + sin(time * 18) * 14 * k,
+              size.height + (top.dy - size.height) * k);
+        }
+
+        for (var i = 1; i <= 14; i++) {
+          final past = max(0.0, t - i * 0.025);
+          canvas.drawCircle(at(past), 4.5 * (1 - i / 16),
+              Paint()..color = _gold.withValues(alpha: 1 - i / 15));
+        }
+        continue;
+      }
+      final since = t - _rise;
+      // Fumaça das engasgadas, subindo e sumindo.
+      for (var i = 0; i < 6; i++) {
+        final age = since - i * 0.14;
+        if (age < 0 || age > 2) continue;
+        canvas.drawCircle(
+            top + Offset(sin(i * 2.4) * 22, -age * 34),
+            14 + age * 22,
+            Paint()
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10)
+              ..color = const Color(0xFFB4ABC2).withValues(alpha: 0.30 * (1 - age / 2)));
+      }
+      if (since < _cough) {
+        // Pisca, ameaçando explodir.
+        if (sin(since * 38) > 0) {
+          canvas.drawCircle(top, 7, Paint()..color = _gold);
+        }
+        continue;
+      }
+      // Estouro fraquinho: poucas faíscas que caem.
+      final fall = since - _cough;
+      if (fall > 1.6) continue;
+      final alpha = 1 - fall / 1.6;
+      for (var i = 0; i < 11; i++) {
+        final angle = i * 2 * pi / 11 + 0.3;
+        Offset at(double time) =>
+            top +
+            Offset(cos(angle), sin(angle)) * (size.height * 0.07 * (1 - exp(-4 * time))) +
+            Offset(0, size.height * 0.16 * time * time);
+        canvas.drawLine(
+            at(max(0, fall - 0.12)),
+            at(fall),
+            Paint()
+              ..strokeWidth = 4
+              ..strokeCap = StrokeCap.round
+              ..color = _gold.withValues(alpha: alpha));
+      }
     }
   }
 
   @override
-  bool shouldRepaint(_ConfettiPainter old) => false;
+  bool shouldRepaint(_DudPainter old) => false;
 }
 
 /// Nota baixa: tomates voam, se espatifam e escorrem.
