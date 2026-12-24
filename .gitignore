@@ -8,3 +8,4 @@ prints/
 .env
 
 server/dados/
+publicar-vps.sh
