@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import 'covers.dart';
@@ -80,8 +82,9 @@ class _VideoCardState extends State<VideoCard> {
   }
 }
 
-/// Fileira de pôsteres com título.
-class VideoRow extends StatelessWidget {
+/// Fileira de pôsteres com título. Com o mouse em cima, aparecem as setas;
+/// também dá para arrastar.
+class VideoRow extends StatefulWidget {
   const VideoRow({super.key, required this.title, required this.videos, required this.onTap});
 
   final String title;
@@ -89,22 +92,93 @@ class VideoRow extends StatelessWidget {
   final ValueChanged<DbRow> onTap;
 
   @override
+  State<VideoRow> createState() => _VideoRowState();
+}
+
+class _VideoRowState extends State<VideoRow> {
+  final _scroll = ScrollController();
+  bool _hovered = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Avança ou volta quase uma tela de pôsteres.
+  void _page(int direction) {
+    final position = _scroll.position;
+    _scroll.animateTo(
+        (position.pixels + direction * position.viewportDimension * 0.8)
+            .clamp(0.0, position.maxScrollExtent),
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeInOut);
+  }
+
+  Widget _arrow(int direction) => Positioned(
+        top: 0,
+        bottom: 0,
+        left: direction < 0 ? 0 : null,
+        right: direction > 0 ? 0 : null,
+        width: 64,
+        child: ListenableBuilder(
+          listenable: _scroll,
+          builder: (_, _) {
+            if (!_scroll.hasClients || !_scroll.position.hasContentDimensions) {
+              return const SizedBox.shrink();
+            }
+            final position = _scroll.position;
+            final more = direction < 0
+                ? position.pixels > 1
+                : position.pixels < position.maxScrollExtent - 1;
+            if (!more) return const SizedBox.shrink();
+            return Material(
+              color: const Color(0x99000000),
+              child: InkWell(
+                onTap: () => _page(direction),
+                child: Tooltip(
+                  message: direction < 0 ? 'Voltar' : 'Avançar',
+                  child: Icon(direction < 0 ? Icons.chevron_left : Icons.chevron_right,
+                      size: 48, color: Colors.white),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+
+  @override
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(48, 12, 48, 0),
-            child: Text(title,
+            child: Text(widget.title,
                 style: const TextStyle(
                     fontFamily: displayFont, fontSize: 24, fontWeight: FontWeight.w800)),
           ),
           SizedBox(
             height: 250,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 42),
-              itemCount: videos.length,
-              itemBuilder: (_, i) => VideoCard(video: videos[i], onTap: () => onTap(videos[i])),
+            child: MouseRegion(
+              onEnter: (_) => setState(() => _hovered = true),
+              onExit: (_) => setState(() => _hovered = false),
+              child: Stack(
+                children: [
+                  ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context).copyWith(
+                        dragDevices: PointerDeviceKind.values.toSet(), scrollbars: false),
+                    child: ListView.builder(
+                      controller: _scroll,
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 42),
+                      itemCount: widget.videos.length,
+                      itemBuilder: (_, i) => VideoCard(
+                          video: widget.videos[i], onTap: () => widget.onTap(widget.videos[i])),
+                    ),
+                  ),
+                  if (_hovered) ...[_arrow(-1), _arrow(1)],
+                ],
+              ),
             ),
           ),
         ],

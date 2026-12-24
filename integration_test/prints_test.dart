@@ -6,6 +6,7 @@ import 'package:canteai/main.dart';
 import 'package:canteai/screens/result.dart';
 import 'package:canteai/screens/round_summary.dart';
 import 'package:canteai/video_card.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,7 +82,18 @@ void main() {
 
     await tester.tap(find.byType(VideoCard).first);
     await shot('12-musica');
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Voltar ao destaque'));
+    await settle();
+
+    // Mouse sobre a fileira: aparecem as setas.
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(find.byType(VideoCard).at(1)));
+    await settle();
+    await tester.tap(find.byTooltip('Avançar').first);
+    await shot('13-setas');
+    await tester.tap(find.byTooltip('Voltar').first);
+    await mouse.removePointer();
     await settle();
 
     await tester.tap(find.text('Placar'));
