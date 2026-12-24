@@ -246,10 +246,23 @@ class _VideoDialogState extends State<_VideoDialog> {
       setState(() => _error = 'Informe um link válido e o título.');
       return;
     }
+    final title = cleanTitle(_title.text);
+    final artist = cleanTitle(_artist.text);
+    final same = await Db.instance.duplicate(
+        youtubeId: id, title: title, artist: artist, id: widget.video?['id'] as int?);
+    if (!mounted) return;
+    if (same != null) {
+      final category = widget.categories
+          .where((c) => c['id'] == same['category_id'])
+          .firstOrNull?['name'];
+      setState(() => _error =
+          'Essa música já está cadastrada: ${same['title']}, ${same['artist']} ($category).');
+      return;
+    }
     await Db.instance.save('videos', {
       'category_id': _category,
-      'title': cleanTitle(_title.text),
-      'artist': cleanTitle(_artist.text),
+      'title': title,
+      'artist': artist,
       'youtube_id': id,
     }, widget.video?['id'] as int?);
     if (mounted) Navigator.pop(context);

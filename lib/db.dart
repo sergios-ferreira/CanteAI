@@ -123,19 +123,33 @@ class Db {
     }
   }
 
-  /// Entra uma vez só, sem repetir vídeo nem música já cadastrada na categoria.
+  /// Música igual é título e artista iguais, sem ligar para acento ou pontuação.
+  static String _songKey(String title, String artist) =>
+      normalize('$title|$artist').replaceAll(RegExp(r'[^a-z0-9|]'), '');
+
+  /// A música já cadastrada com o mesmo vídeo ou o mesmo título e artista, se houver.
+  Future<DbRow?> duplicate(
+      {required String youtubeId, required String title, required String artist, int? id}) async {
+    final key = _songKey(title, artist);
+    return (await videos())
+        .where((v) =>
+            v['id'] != id &&
+            (v['youtube_id'] == youtubeId ||
+                _songKey(v['title'] as String, v['artist'] as String) == key))
+        .firstOrNull;
+  }
+
+  /// Entra uma vez só, sem repetir vídeo nem música, em nenhuma categoria.
   static Future<void> _addRepertoire(Database db, String json) async {
     final categories = {
       for (final c in await db.query('categories'))
         (c['name'] as String).toLowerCase(): c['id'] as int
     };
-    String song(Object? category, String title, String artist) =>
-        '$category|${normalize('$title|$artist').replaceAll('.', '')}';
     final ids = <String>{};
     final songs = <String>{};
     for (final v in await db.query('videos')) {
       ids.add(v['youtube_id'] as String);
-      songs.add(song(v['category_id'], v['title'] as String, v['artist'] as String));
+      songs.add(_songKey(v['title'] as String, v['artist'] as String));
     }
     // Embaralha (sempre igual) para "Recém adicionadas" não vir de uma categoria só.
     final rows = (jsonDecode(json) as List).cast<List<dynamic>>()..shuffle(Random(2026));
@@ -144,7 +158,7 @@ class Db {
       final [name as String, title as String, artist as String, id as String] = row;
       final category = categories[name.toLowerCase()] ??=
           await db.insert('categories', {'name': name});
-      if (!ids.add(id) || !songs.add(song(category, title, artist))) continue;
+      if (!ids.add(id) || !songs.add(_songKey(title, artist))) continue;
       batch.insert('videos',
           {'category_id': category, 'title': title, 'artist': artist, 'youtube_id': id});
     }
