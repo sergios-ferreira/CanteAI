@@ -123,7 +123,7 @@ class _VideoRowState extends State<VideoRow> {
         width: 64,
         child: ListenableBuilder(
           listenable: _scroll,
-          builder: (_, _) {
+          builder: (context, child) {
             if (!_scroll.hasClients || !_scroll.position.hasContentDimensions) {
               return const SizedBox.shrink();
             }

@@ -201,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 600),
         layoutBuilder: (current, previous) =>
-            Stack(fit: StackFit.expand, children: [...previous, ?current]),
+            Stack(fit: StackFit.expand, children: [...previous, if (current != null) current]),
         child: Backdrop(
           key: ValueKey(video?['id']),
           child: video == null
