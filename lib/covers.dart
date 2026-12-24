@@ -20,6 +20,15 @@ class Cover extends StatelessWidget {
         width: double.infinity,
         height: double.infinity,
         filterQuality: FilterQuality.medium,
+        // Enquanto a capa não chega, fica o palco com o microfone.
+        frameBuilder: (_, child, frame, alreadyLoaded) => alreadyLoaded
+            ? child
+            : AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                child: frame == null
+                    ? SizedBox.expand(child: StageArt(seed: seed))
+                    : SizedBox.expand(key: const ValueKey('capa'), child: child),
+              ),
         errorBuilder: (_, __, ___) => onError(),
       );
 
