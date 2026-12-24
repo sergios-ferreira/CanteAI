@@ -23,7 +23,9 @@ void main() {
 
     // Um banco como o de antes: categoria junta e sem o repertório novo.
     await Db.open(path: path);
-    final old = await Db.instance.save('categories', {'name': 'Brega e Calypso'});
+    await Db.instance.save('categories', {'name': 'Brega e Calypso'});
+    final old = (await Db.instance.categories())
+        .firstWhere((c) => c['name'] == 'Brega e Calypso')['id'];
     var n = 0;
     for (final artist in ['JOELMA', 'GABY AMARANTOS', 'REGINALDO ROSSI']) {
       await Db.instance.save('videos', {
