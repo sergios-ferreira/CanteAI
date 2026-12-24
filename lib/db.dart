@@ -310,6 +310,17 @@ class Db {
     await _db.insert('performances', {'singer_id': singerId, 'video_id': videoId, 'round': round});
   }
 
+  /// Troca a escolha daquela rodada, se ela ainda não foi cantada.
+  Future<bool> replacePick(int singerId, int videoId, int round) async {
+    final found = await _db.query('performances',
+        where: 'singer_id = ? AND round = ?', whereArgs: [singerId, round]);
+    if (found.any((p) => p['score'] != null)) return false;
+    await _db.delete('performances',
+        where: 'singer_id = ? AND round = ?', whereArgs: [singerId, round]);
+    await pick(singerId, videoId, round);
+    return true;
+  }
+
   /// Próxima apresentação: rodada por rodada, na ordem de entrada das pessoas.
   Future<DbRow?> nextTurn(int sessionId) async {
     final rows = await _db.rawQuery('''

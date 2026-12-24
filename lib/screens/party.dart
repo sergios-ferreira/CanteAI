@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../scaled.dart';
 import '../db.dart';
 import '../game_mode.dart';
+import '../online_card.dart';
 import '../ranking_table.dart';
 import '../sing.dart';
 import '../turn.dart';
@@ -262,6 +263,8 @@ class _PartyScreenState extends State<PartyScreen> {
         Text('Falta escolher música: ${waiting.join(', ')}', style: const TextStyle(fontSize: 18))
       else if (_next != null)
         _bigButton('Dar play: ${_next!['singer']}, ${_next!['title']}', _playTurn),
+      if (_session != null)
+        OnlineCard(sessionId: _session!['id'] as int, rounds: total, onImported: _load),
       for (final s in _singers) _singerCard(s),
     ];
   }

@@ -6,3 +6,5 @@ build/
 .idea/
 prints/
 .env
+
+server/dados/
