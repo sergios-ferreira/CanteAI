@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../covers.dart';
 import '../db.dart';
+import '../scaled.dart';
+import '../sing.dart';
+import '../song_queue.dart';
+import '../theme.dart';
 import '../turn.dart';
 import '../video_card.dart';
 import 'manage.dart';
@@ -9,7 +14,7 @@ import 'picker.dart';
 import 'queue.dart';
 import 'song.dart';
 
-/// Menu ao lado, destaque de quem vem a seguir e uma linha por categoria.
+/// Menu no topo, destaque em tela cheia e uma fileira por categoria.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -84,150 +89,206 @@ class _HomeScreenState extends State<HomeScreen> {
     if (video != null && mounted) await _openSong(video);
   }
 
-  Widget _menuItem(IconData icon, String label, VoidCallback onTap, {bool selected = false}) =>
-      ListTile(
-        leading: Icon(icon),
-        title: Text(label),
-        selected: selected,
-        onTap: onTap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  Widget _navItem(String label, VoidCallback onTap, {bool selected = false}) => TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          foregroundColor: selected ? Colors.white : AppColors.muted,
+          textStyle: TextStyle(
+              fontFamily: 'Figtree',
+              fontSize: 17,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w600),
+        ),
+        child: Text(label),
+      );
+
+  Widget _topBar() => Container(
+        height: 92,
+        padding: const EdgeInsets.fromLTRB(48, 0, 36, 16),
+        decoration: const BoxDecoration(
+            gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xE60B0910), Color(0x000B0910)])),
+        child: Row(
+          children: [
+            const Text('CanteAí',
+                style: TextStyle(
+                    fontFamily: displayFont,
+                    fontSize: 34,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.neon)),
+            const SizedBox(width: 32),
+            _navItem('Início', () {
+              if (_scroll.hasClients) _scroll.jumpTo(0);
+            }, selected: true),
+            _navItem('Fila', () => _open(const QueueScreen())),
+            _navItem('Placar', () => _open(const PartyScreen())),
+            const Spacer(),
+            IconButton(tooltip: 'Buscar', icon: const Icon(Icons.search), onPressed: _search),
+            const SizedBox(width: 8),
+            _navItem('Gerenciar', () => _open(const ManageScreen())),
+          ],
+        ),
       );
 
   @override
   Widget build(BuildContext context) {
     final recent = [..._videos]..sort((a, b) => (b['id'] as int).compareTo(a['id'] as int));
-    return Scaffold(
-      body: Row(
-        children: [
-          SizedBox(
-            width: 200,
-            child: Material(
-              color: const Color(0xFF171226),
-              child: ListView(
-                padding: const EdgeInsets.all(12),
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(8, 12, 8, 24),
-                    child: Text('CanteAí',
-                        style: TextStyle(
-                            fontSize: 30,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFFFF2E88))),
-                  ),
-                  _menuItem(Icons.home, 'Início', () {
-                    if (_scroll.hasClients) _scroll.jumpTo(0);
-                  }, selected: true),
-                  _menuItem(Icons.search, 'Buscar', _search),
-                  _menuItem(Icons.queue_music, 'Fila', () => _open(const QueueScreen())),
-                  _menuItem(Icons.emoji_events, 'Placar', () => _open(const PartyScreen())),
-                  _menuItem(Icons.settings, 'Gerenciar', () => _open(const ManageScreen())),
-                ],
-              ),
-            ),
-          ),
-          Expanded(
-            child: ListView(
+    return Scaled(
+      child: Scaffold(
+        body: Stack(
+          children: [
+            ListView(
               controller: _scroll,
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.only(bottom: 32),
               children: [
-                if (_next != null || _ranking.isNotEmpty) _hero(),
-                if (_videos.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(48),
-                    child: Text('Nenhuma música ainda. Cadastre em "Gerenciar".',
-                        textAlign: TextAlign.center, style: TextStyle(fontSize: 22)),
-                  )
-                else
-                  ..._row('Recém adicionadas', recent.take(10).toList()),
+                _hero(_next ?? recent.firstOrNull),
+                if (recent.isNotEmpty)
+                  VideoRow(
+                      title: 'Recém adicionadas',
+                      videos: recent.take(10).toList(),
+                      onTap: _openSong),
                 for (final c in _categories)
-                  ..._row(c['name'] as String,
-                      _videos.where((v) => v['category_id'] == c['id']).toList()),
+                  if (_videos.any((v) => v['category_id'] == c['id']))
+                    VideoRow(
+                        title: c['name'] as String,
+                        videos: _videos.where((v) => v['category_id'] == c['id']).toList(),
+                        onTap: _openSong),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _hero() {
-    final next = _next;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-          color: const Color(0xFF2A1247), borderRadius: BorderRadius.circular(20)),
-      child: Row(
-        children: [
-          Expanded(
-            child: next == null
-                ? const Text('Placar da noite',
-                    style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900))
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Próximo no palco, rodada ${next['round']} de $_totalRounds',
-                          style: const TextStyle(color: Color(0xFF00E5FF))),
-                      Text(next['singer'] as String,
-                          style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w900)),
-                      Text('${next['title']} · ${next['artist']}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 18)),
-                      const SizedBox(height: 12),
-                      FilledButton.icon(
-                        onPressed: () async {
-                          await playTurn(context, _sessionId, next);
-                          await _load();
-                        },
-                        icon: const Icon(Icons.play_arrow),
-                        label: const Text('Dar play'),
-                      ),
-                    ],
-                  ),
-          ),
-          const SizedBox(width: 24),
-          SizedBox(
-            width: 280,
-            child: Column(
-              children: [
-                for (var i = 0; i < _ranking.length && i < 3; i++)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      children: [
-                        Expanded(
-                            child: Text('${i + 1}º ${_ranking[i]['name']}',
-                                style: const TextStyle(fontSize: 20))),
-                        Text((_ranking[i]['average'] as num).toStringAsFixed(1),
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _row(String title, List<DbRow> videos) {
-    if (videos.isEmpty) return [];
-    return [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-        child: Text(title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
-      ),
-      SizedBox(
-        height: 250,
-        child: ListView.builder(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          itemCount: videos.length,
-          itemBuilder: (_, i) => VideoCard(video: videos[i], onTap: () => _openSong(videos[i])),
+            Positioned(top: 0, left: 0, right: 0, child: _topBar()),
+          ],
         ),
+      ),
+    );
+  }
+
+  /// Próximo a cantar no Multiplayer ou, sem isso, a música mais nova.
+  Widget _hero(DbRow? video) {
+    final next = _next;
+    return SizedBox(
+      height: 500,
+      child: Backdrop(
+        child: video == null
+            ? const StageArt(seed: 0)
+            : Cover(videoId: video['youtube_id'] as String, seed: video['id'] as int, large: true),
+      ).withContent(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(48, 100, 48, 24),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: _heroText(video, next),
+                ),
+              ),
+              if (_ranking.isNotEmpty) _scorePanel(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _heroText(DbRow? video, DbRow? next) {
+    Text title(String text) => Text(text,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+            fontFamily: displayFont, fontSize: 64, height: 1.05, fontWeight: FontWeight.w800));
+    Text line(String text) => Text(text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 22, color: AppColors.light));
+    if (video == null) {
+      return [
+        title('Monte o seu repertório'),
+        line('Cadastre a primeira música com um link do YouTube.'),
+        const SizedBox(height: 20),
+        FilledButton.icon(
+            onPressed: () => _open(const ManageScreen()),
+            icon: const Icon(Icons.add),
+            label: const Text('Cadastrar música')),
+      ];
+    }
+    return [
+      title(next != null ? next['singer'] as String : video['title'] as String),
+      const SizedBox(height: 8),
+      line(next != null
+          ? 'Sua vez, rodada ${next['round']} de $_totalRounds: ${next['title']}'
+          : video['artist'] as String),
+      const SizedBox(height: 24),
+      Row(
+        children: [
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+                backgroundColor: Colors.white, foregroundColor: AppColors.stage),
+            onPressed: () async {
+              if (next != null) {
+                await playTurn(context, _sessionId, next);
+              } else {
+                final queued = songQueue.value.firstOrNull;
+                await sing(context, video,
+                    upNext: queued == null ? null : 'A seguir: ${queued['title']}');
+              }
+              await _load();
+            },
+            icon: const Icon(Icons.play_arrow, size: 28),
+            label: Text(next != null ? 'Dar play' : 'Cantar agora'),
+          ),
+          if (next == null) ...[
+            const SizedBox(width: 12),
+            OutlinedButton.icon(
+                onPressed: () => _openSong(video),
+                icon: const Icon(Icons.info_outline),
+                label: const Text('Ver música')),
+          ],
+        ],
       ),
     ];
   }
+
+  Widget _scorePanel() => Container(
+        width: 300,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: const Color(0xCC1A1426),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0x33FFFFFF)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Placar da noite',
+                style: TextStyle(
+                    fontFamily: displayFont, fontSize: 22, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            for (var i = 0; i < _ranking.length && i < 3; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                        child: Text('${i + 1}º ${_ranking[i]['name']}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 19))),
+                    Text((_ranking[i]['average'] as num).toStringAsFixed(1),
+                        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      );
+}
+
+extension on Widget {
+  /// Coloca o conteúdo por cima do fundo.
+  Widget withContent(Widget content) =>
+      Stack(fit: StackFit.expand, children: [this, content]);
 }

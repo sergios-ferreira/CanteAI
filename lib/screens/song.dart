@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../covers.dart';
 import '../db.dart';
+import '../scaled.dart';
 import '../sing.dart';
 import '../song_queue.dart';
+import '../theme.dart';
 import '../video_card.dart';
-import '../youtube.dart';
 
 /// Tela da música: evita que um clique errado já saia tocando.
 class SongScreen extends StatelessWidget {
@@ -23,91 +25,92 @@ class SongScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 16),
-        children: [
-          Wrap(
-            spacing: 40,
-            runSpacing: 24,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.network(
-                  thumbnailUrl(video['youtube_id'] as String),
-                  width: 544,
-                  height: 306,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const CoverFallback(width: 544, height: 306),
-                ),
-              ),
-              SizedBox(
-                width: 560,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(category, style: const TextStyle(fontSize: 18, color: Color(0xFF00E5FF))),
-                    Text(video['title'] as String,
-                        style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900)),
-                    Text(video['artist'] as String,
-                        style: const TextStyle(fontSize: 22, color: Colors.white60)),
-                    const SizedBox(height: 24),
-                    Wrap(
-                      spacing: 16,
-                      runSpacing: 12,
+    return Scaled(
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(),
+        body: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            SizedBox(
+              height: 540,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Backdrop(
+                    child: Cover(
+                        videoId: video['youtube_id'] as String,
+                        seed: video['id'] as int,
+                        large: true),
+                  ),
+                  Positioned(
+                    left: 48,
+                    bottom: 24,
+                    width: 760,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        FilledButton.icon(
-                          autofocus: true,
-                          onPressed: () => _singNow(context),
-                          icon: const Icon(Icons.play_arrow),
-                          label: const Text('Cantar agora', style: TextStyle(fontSize: 20)),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            enqueueSong(video);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Adicionada à fila.')));
-                          },
-                          icon: const Icon(Icons.queue_music),
-                          label: const Text('Adicionar à fila', style: TextStyle(fontSize: 20)),
+                        Text(video['title'] as String,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontFamily: displayFont,
+                                fontSize: 64,
+                                height: 1.05,
+                                fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 8),
+                        Text('${video['artist']}, em $category',
+                            style: const TextStyle(fontSize: 22)),
+                        const SizedBox(height: 24),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 12,
+                          children: [
+                            FilledButton.icon(
+                              autofocus: true,
+                              style: FilledButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: AppColors.stage),
+                              onPressed: () => _singNow(context),
+                              icon: const Icon(Icons.play_arrow, size: 28),
+                              label: const Text('Cantar agora'),
+                            ),
+                            Builder(
+                              builder: (context) => OutlinedButton.icon(
+                                onPressed: () {
+                                  enqueueSong(video);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Adicionada à fila.')));
+                                },
+                                icon: const Icon(Icons.queue_music),
+                                label: const Text('Adicionar à fila'),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          if (related.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 32, bottom: 8),
-              child: Text('Mais de $category',
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             ),
-            SizedBox(
-              height: 250,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: related.length,
-                itemBuilder: (_, i) => VideoCard(
-                  video: related[i],
-                  onTap: () => Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => SongScreen(
-                        video: related[i],
-                        category: category,
-                        related: [video, ...related.where((v) => v['id'] != related[i]['id'])],
-                      ),
+            if (related.isNotEmpty)
+              VideoRow(
+                title: 'Mais de $category',
+                videos: related,
+                onTap: (other) => Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => SongScreen(
+                      video: other,
+                      category: category,
+                      related: [video, ...related.where((v) => v['id'] != other['id'])],
                     ),
                   ),
                 ),
               ),
-            ),
           ],
-        ],
+        ),
       ),
     );
   }
