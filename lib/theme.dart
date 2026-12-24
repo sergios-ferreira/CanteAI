@@ -40,6 +40,17 @@ ThemeData buildTheme() {
           fontWeight: FontWeight.w800,
           color: AppColors.light),
     ),
+    // Barra de rolagem larga e sempre visível, fácil de pegar com o mouse.
+    scrollbarTheme: const ScrollbarThemeData(
+      thumbVisibility: WidgetStatePropertyAll(true),
+      trackVisibility: WidgetStatePropertyAll(true),
+      thickness: WidgetStatePropertyAll(18),
+      radius: Radius.circular(9),
+      minThumbLength: 96,
+      thumbColor: WidgetStatePropertyAll(Color(0x99FF2E88)),
+      trackColor: WidgetStatePropertyAll(Color(0x22FFFFFF)),
+      trackBorderColor: WidgetStatePropertyAll(Color(0x00000000)),
+    ),
     filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(shape: shape, padding: padding, textStyle: label)),
     outlinedButtonTheme: OutlinedButtonThemeData(

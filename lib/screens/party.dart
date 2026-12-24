@@ -7,6 +7,7 @@ import '../ranking_table.dart';
 import '../sing.dart';
 import '../turn.dart';
 import 'picker.dart';
+import 'round_summary.dart';
 
 /// Modos com placar: Único Cantor (uma pessoa e uma fila) e Vários Cantores (rodadas).
 class PartyScreen extends StatefulWidget {
@@ -372,7 +373,20 @@ class _PartyScreenState extends State<PartyScreen> {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        _heading('Placar da noite'),
+        Row(
+          children: [
+            Expanded(child: _heading('Placar da noite')),
+            if (_ranking.isNotEmpty)
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute<void>(
+                        builder: (_) =>
+                            RoundSummaryScreen(sessionId: _session!['id'] as int))),
+                icon: const Icon(Icons.fullscreen),
+                label: const Text('Tela cheia'),
+              ),
+          ],
+        ),
         RankingTable(
           ranking: _ranking,
           before: _before,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../covers.dart';
 import '../db.dart';
@@ -7,12 +9,13 @@ import '../ranking_table.dart';
 import '../scaled.dart';
 import '../theme.dart';
 
-/// Mostrada quando a última pessoa da rodada canta.
+/// Mostrada quando a última pessoa da rodada canta. Sem [round], é o placar
+/// da noite em tela cheia.
 class RoundSummaryScreen extends StatefulWidget {
-  const RoundSummaryScreen({super.key, required this.sessionId, required this.round});
+  const RoundSummaryScreen({super.key, required this.sessionId, this.round});
 
   final int sessionId;
-  final int round;
+  final int? round;
 
   @override
   State<RoundSummaryScreen> createState() => _RoundSummaryScreenState();
@@ -22,27 +25,47 @@ class _RoundSummaryScreenState extends State<RoundSummaryScreen> {
   RankingTable? _table;
   bool _finished = false;
 
+  bool _wasFullScreen = false;
+
+  bool get _night => widget.round == null;
+
   @override
   void initState() {
     super.initState();
+    if (_night) _fill();
     _load();
+  }
+
+  Future<void> _fill() async {
+    _wasFullScreen = await windowManager.isFullScreen();
+    if (mounted) await windowManager.setFullScreen(true);
+  }
+
+  @override
+  void dispose() {
+    if (_night && !_wasFullScreen) windowManager.setFullScreen(false);
+    super.dispose();
   }
 
   Future<void> _load() async {
     final db = Db.instance;
     final session = await db.session('multi');
     final total = session['total_rounds'] as int;
+    final next = widget.round == null
+        ? await db.currentRound(widget.sessionId)
+        : widget.round! + 1;
     final table = RankingTable(
       ranking: await db.ranking(widget.sessionId, maxRound: widget.round),
-      before: await db.ranking(widget.sessionId, maxRound: widget.round - 1),
+      before: await db.ranking(widget.sessionId,
+          maxRound: widget.round == null ? next - 1 : widget.round! - 1),
       plan: await db.plan(widget.sessionId),
       totalRounds: total,
-      currentRound: widget.round + 1,
+      currentRound: next,
     );
     if (!mounted) return;
     setState(() {
       _table = table;
-      _finished = widget.round >= total;
+      _finished = next > total;
     });
   }
 
@@ -153,7 +176,11 @@ class _RoundSummaryScreenState extends State<RoundSummaryScreen> {
   Widget build(BuildContext context) {
     final table = _table;
     final winner = table?.ranking.firstOrNull?['name'];
-    return Scaled(
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.maybePop(context)
+      },
+      child: Scaled(
       child: Scaffold(
         body: Stack(
           fit: StackFit.expand,
@@ -169,7 +196,9 @@ class _RoundSummaryScreenState extends State<RoundSummaryScreen> {
                       Text(
                           _finished
                               ? 'Fim de jogo! Vitória de $winner'
-                              : 'Fim da rodada ${widget.round}',
+                              : _night
+                                  ? 'Placar da noite'
+                                  : 'Fim da rodada ${widget.round}',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                               fontFamily: displayFont,
@@ -182,9 +211,10 @@ class _RoundSummaryScreenState extends State<RoundSummaryScreen> {
                       FilledButton(
                         autofocus: true,
                         onPressed: () => Navigator.pop(context),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 32, vertical: 6),
-                          child: Text('Continuar', style: TextStyle(fontSize: 28)),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 6),
+                          child: Text(_night ? 'Voltar' : 'Continuar',
+                              style: const TextStyle(fontSize: 28)),
                         ),
                       ),
                     ],
@@ -195,6 +225,7 @@ class _RoundSummaryScreenState extends State<RoundSummaryScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }

@@ -16,6 +16,7 @@ import 'manage.dart';
 import 'party.dart';
 import 'picker.dart';
 import 'queue.dart';
+import 'song_list.dart';
 
 /// Menu no topo, destaque em tela cheia e uma fileira por categoria.
 class HomeScreen extends StatefulWidget {
@@ -172,6 +173,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _navItem('Início', _goHome, selected: _tab == 0),
             _navItem('Fila', () => _show(1), selected: _tab == 1),
             _navItem('Placar', () => _show(2), selected: _tab == 2),
+            _navItem('Lista de músicas', () => _show(4), selected: _tab == 4),
             const Spacer(),
             IconButton(tooltip: 'Buscar', icon: const Icon(Icons.search), onPressed: _search),
             const SizedBox(width: 8),
@@ -193,7 +195,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: switch (_tab) {
                   1 => const QueueScreen(),
                   2 => const PartyScreen(),
-                  _ => const ManageScreen(),
+                  3 => const ManageScreen(),
+                  _ => const SongListScreen(),
                 },
               )
             else
@@ -217,7 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         onTap: _select),
               ],
             ),
-            Positioned(top: 0, left: 0, right: 0, child: _topBar()),
+            Positioned(top: 0, left: 0, right: 22, child: _topBar()),
           ],
         ),
       ),

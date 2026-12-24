@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0910">
+<title>CanteAí: lista de músicas</title>
+<style>
+@font-face{font-family:Bricolage;font-weight:800;src:url(data:font/ttf;base64,__BRICOLAGE__)}
+@font-face{font-family:Figtree;font-weight:400;src:url(data:font/ttf;base64,__FIGTREE__)}
+@font-face{font-family:Figtree;font-weight:800;src:url(data:font/ttf;base64,__FIGTREE_BOLD__)}
+*{box-sizing:border-box;margin:0}
+body{background:#0b0910 radial-gradient(120% 60% at 50% 0,#2a1040 0,transparent 70%) no-repeat;color:#f6f2fa;font:16px Figtree,system-ui,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:2;background:rgba(11,9,16,.96);padding:14px 16px 8px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font:800 30px Bricolage,sans-serif;color:#ff2e88}
+h1 small{font:400 14px Figtree;color:#b4abc2;margin-left:8px}
+input{width:100%;margin-top:10px;padding:14px 16px;font:inherit;color:inherit;background:#1a1426;border:2px solid transparent;border-radius:10px;outline:0}
+input:focus{border-color:#00e5ff}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+nav button{flex:none;font:800 14px Figtree;color:#f6f2fa;background:#1a1426;border:0;border-radius:999px;padding:9px 14px;cursor:pointer}
+nav button[aria-pressed=true]{background:#ff2e88;color:#fff}
+p{color:#b4abc2;padding:8px 16px}
+ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;padding:4px 16px 32px}
+li{display:flex;gap:12px;align-items:center;background:#1a1426;border-radius:12px;padding:8px;content-visibility:auto;contain-intrinsic-size:auto 79px}
+img{width:112px;height:63px;object-fit:cover;border-radius:8px;background:#2a1040;flex:none}
+b{display:block;font-weight:800;line-height:1.25}
+span{font-size:13px;color:#b4abc2}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>CanteAí<small>escolha a sua música</small></h1>
+  <input id="busca" type="search" placeholder="Música, artista ou categoria" autocomplete="off">
+  <nav id="categorias"></nav>
+</div></header>
+<main class="wrap">
+  <p id="total" aria-live="polite"></p>
+  <ul id="lista"></ul>
+  <div id="fim"></div>
+</main>
+<script type="application/json" id="dados">__MUSICAS__</script>
+<script>
+const simples = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const musicas = JSON.parse(document.getElementById('dados').textContent)
+  .map(([c, t, a, v]) => ({c, t, a, v, k: simples(t + ' ' + a + ' ' + c)}));
+const el = id => document.getElementById(id);
+let categoria = '', achadas = [], mostradas = 0;
+
+function mais() {
+  const bloco = document.createDocumentFragment();
+  for (const m of achadas.slice(mostradas, mostradas + 60)) {
+    const li = document.createElement('li'), img = new Image(), div = document.createElement('div');
+    img.loading = 'lazy';
+    img.alt = '';
+    img.src = 'https://i.ytimg.com/vi/' + m.v + '/mqdefault.jpg';
+    const titulo = document.createElement('b'), sub = document.createElement('span');
+    titulo.textContent = m.t;
+    sub.textContent = m.a + ' · ' + m.c;
+    div.append(titulo, sub);
+    li.append(img, div);
+    bloco.append(li);
+  }
+  mostradas += 60;
+  el('lista').append(bloco);
+}
+
+function filtrar() {
+  const termos = simples(el('busca').value).split(/\s+/).filter(Boolean);
+  achadas = musicas.filter(m => (!categoria || m.c === categoria) && termos.every(t => m.k.includes(t)));
+  el('total').textContent = achadas.length ? achadas.length + ' músicas' : 'Nada encontrado.';
+  el('lista').textContent = '';
+  mostradas = 0;
+  mais();
+}
+
+for (const nome of ['', ...[...new Set(musicas.map(m => m.c))].sort((a, b) => a.localeCompare(b))]) {
+  const botao = document.createElement('button');
+  botao.textContent = nome || 'Todas';
+  botao.setAttribute('aria-pressed', nome === categoria);
+  botao.onclick = () => {
+    categoria = nome;
+    for (const b of el('categorias').children) b.setAttribute('aria-pressed', b === botao);
+    scrollTo(0, 0);
+    filtrar();
+  };
+  el('categorias').append(botao);
+}
+el('busca').oninput = filtrar;
+// As próximas entram antes de chegar no fim, sem botão de página.
+new IntersectionObserver(e => { if (e[0].isIntersecting && mostradas < achadas.length) mais(); },
+  {rootMargin: '1500px'}).observe(el('fim'));
+filtrar();
+</script>
+</body>
+</html>

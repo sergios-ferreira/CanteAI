@@ -108,6 +108,16 @@ void main() {
     await shot('10-unico-cantor');
     await tester.tap(find.text('Vários Cantores'));
     await shot('8-placar');
+    await tester.tap(find.text('Tela cheia'));
+    await shot('15-placar-cheio');
+    await tester.tap(find.text('Voltar'));
+    await settle();
+    await tester.tap(find.text('Lista de músicas'));
+    await shot('16-qrcode');
+    await tester.tap(find.text('Placar'));
+    await settle();
+    await tester.tap(find.text('Vários Cantores'));
+    await settle();
     // O cartão da Duda fica abaixo da dobra: rola a coluna da esquerda até ele.
     await tester.dragUntilVisible(
         find.textContaining('Escolher 1'), find.byType(ListView).first, const Offset(0, -200));
