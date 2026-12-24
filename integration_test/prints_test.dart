@@ -110,8 +110,6 @@ void main() {
     await shot('9-escolher-musica');
     await tester.pageBack();
     await settle();
-    await tester.pageBack();
-    await settle();
 
     await tester.tap(find.text('Gerenciar'));
     await shot('2-gerenciar-musicas');

@@ -33,6 +33,9 @@ class _HomeScreenState extends State<HomeScreen> {
   int _sessionId = 0;
   int _totalRounds = 3;
 
+  /// Aba do menu: o conteúdo troca embaixo da barra, sem abrir outra tela.
+  int _tab = 0;
+
   /// Música que o usuário clicou. Enquanto houver uma, o destaque não troca.
   DbRow? _selected;
 
@@ -95,10 +98,13 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  /// As telas podem mudar músicas e placar, então recarrega na volta.
-  Future<void> _open(Widget screen) async {
-    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
-    await _load();
+  Future<void> _show(int tab) async {
+    setState(() {
+      _tab = tab;
+      if (tab == 0) _selected = null;
+    });
+    // As outras abas mudam músicas e placar, então recarrega na volta.
+    if (tab == 0) await _load();
   }
 
   String _categoryName(Object? id) =>
@@ -106,7 +112,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Mostra a música no destaque, sem abrir outra tela.
   void _select(DbRow video) {
-    setState(() => _selected = video);
+    setState(() {
+      _tab = 0;
+      _selected = video;
+    });
     if (_scroll.hasClients) {
       _scroll.animateTo(0,
           duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
@@ -148,15 +157,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: AppColors.neon)),
             const SizedBox(width: 32),
             _navItem('Início', () {
-              setState(() => _selected = null);
+              _show(0);
               if (_scroll.hasClients) _scroll.jumpTo(0);
-            }, selected: true),
-            _navItem('Fila', () => _open(const QueueScreen())),
-            _navItem('Placar', () => _open(const PartyScreen())),
+            }, selected: _tab == 0),
+            _navItem('Fila', () => _show(1), selected: _tab == 1),
+            _navItem('Placar', () => _show(2), selected: _tab == 2),
             const Spacer(),
             IconButton(tooltip: 'Buscar', icon: const Icon(Icons.search), onPressed: _search),
             const SizedBox(width: 8),
-            _navItem('Gerenciar', () => _open(const ManageScreen())),
+            _navItem('Gerenciar', () => _show(3), selected: _tab == 3),
           ],
         ),
       );
@@ -168,7 +177,17 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Scaffold(
         body: Stack(
           children: [
-            ListView(
+            if (_tab != 0)
+              Positioned.fill(
+                top: 92,
+                child: switch (_tab) {
+                  1 => const QueueScreen(),
+                  2 => const PartyScreen(),
+                  _ => const ManageScreen(),
+                },
+              )
+            else
+              ListView(
               controller: _scroll,
               padding: const EdgeInsets.only(bottom: 32),
               children: [
@@ -246,7 +265,7 @@ class _HomeScreenState extends State<HomeScreen> {
         line('Cadastre a primeira música com um link do YouTube.'),
         const SizedBox(height: 20),
         FilledButton.icon(
-            onPressed: () => _open(const ManageScreen()),
+            onPressed: () => _show(3),
             icon: const Icon(Icons.add),
             label: const Text('Cadastrar música')),
       ];

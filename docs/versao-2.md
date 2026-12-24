@@ -1,6 +1,6 @@
 # CanteAí versão 2: placar e modos de jogo
 
-**Implementada.** Falta testar no Windows com projetor.
+**Implementada** e rodando no Windows. Falta testar com projetor.
 
 ## Modos
 
