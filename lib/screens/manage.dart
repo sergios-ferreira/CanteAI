@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../scaled.dart';
 import '../db.dart';
 import '../score.dart';
+import '../search.dart';
 import '../titles.dart';
 import '../youtube.dart';
 
@@ -18,6 +19,8 @@ class _ManageScreenState extends State<ManageScreen> {
   List<DbRow> _categories = [];
   List<DbRow> _videos = [];
   Map<Band, List<DbRow>> _phrases = {};
+  String _query = '';
+  bool _onlyBroken = false;
 
   @override
   void initState() {
@@ -115,6 +118,82 @@ class _ManageScreenState extends State<ManageScreen> {
     );
   }
 
+  /// Músicas com busca. A lista vai sendo montada conforme a rolagem.
+  Widget _songs(Map<Object?, String> names) {
+    final broken = _videos.where((v) => v['broken'] == 1).length;
+    final shown = [
+      for (final v in _videos)
+        if ((!_onlyBroken || v['broken'] == 1) &&
+            matchesQuery(_query, [
+              v['title'] as String,
+              v['artist'] as String,
+              names[v['category_id']] ?? '',
+            ]))
+          v
+    ];
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              FilledButton.icon(
+                  onPressed: _editVideo,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Nova música')),
+              const SizedBox(width: 16),
+              Expanded(
+                child: TextFormField(
+                  initialValue: _query,
+                  decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.search),
+                      hintText: 'Buscar por música, artista ou categoria'),
+                  onChanged: (v) => setState(() => _query = v),
+                ),
+              ),
+              const SizedBox(width: 16),
+              FilterChip(
+                label: Text('Com problema ($broken)'),
+                selected: _onlyBroken,
+                onSelected: (v) => setState(() => _onlyBroken = v),
+              ),
+              const SizedBox(width: 16),
+              Text('${shown.length} músicas'),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            // Uma busca nova começa do topo; editar mantém a posição.
+            key: PageStorageKey('musicas|$_onlyBroken|$_query'),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: shown.length,
+            itemBuilder: (_, i) {
+              final v = shown[i];
+              return ListTile(
+                leading: v['broken'] == 1
+                    ? IconButton(
+                        icon: const Icon(Icons.flag),
+                        tooltip: 'Link com problema. Clique para desmarcar',
+                        onPressed: () async {
+                          await Db.instance.setBroken(v['id'] as int, false);
+                          await _load();
+                        },
+                      )
+                    : null,
+                title: Text(v['title'] as String),
+                subtitle: Text('${v['artist']} · ${names[v['category_id']] ?? ''}'),
+                trailing: _ItemActions(
+                    onEdit: () => _editVideo(v),
+                    onDelete: () => _delete('videos', v, 'a música')),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final names = {for (final c in _categories) c['id']: c['name'] as String};
@@ -128,15 +207,7 @@ class _ManageScreenState extends State<ManageScreen> {
         ),
         body: TabBarView(
           children: [
-            _tab('Nova música', _editVideo, [
-              for (final v in _videos)
-                _tile(
-                  v['title'] as String,
-                  '${v['artist']} · ${names[v['category_id']] ?? ''}',
-                  () => _editVideo(v),
-                  () => _delete('videos', v, 'a música'),
-                ),
-            ]),
+            _songs(names),
             _tab('Nova categoria',
                 () => _editText('categories', 'Nova categoria', column: 'name'), [
               for (final c in _categories)
@@ -264,6 +335,8 @@ class _VideoDialogState extends State<_VideoDialog> {
       'title': title,
       'artist': artist,
       'youtube_id': id,
+      // Link trocado: sai da lista de problemas.
+      if (id != widget.video?['youtube_id']) 'broken': 0,
     }, widget.video?['id'] as int?);
     if (mounted) Navigator.pop(context);
   }

@@ -55,6 +55,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   StreamSubscription<bool>? _youtubeFull;
   String? _error;
   bool _finished = false;
+  late bool _broken = widget.video['broken'] == 1;
 
   /// Vídeo ocupando a tela toda, sem as barras.
   bool _full = false;
@@ -95,9 +96,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _finished = true;
       Navigator.pop(context, true);
     } else if ('$message'.startsWith('error:')) {
+      // Vídeo que o YouTube recusa já fica marcado para correção.
+      _markBroken(true);
       setState(() => _error =
           'O YouTube não deixou tocar este vídeo ($message). Tente outro link da mesma música.');
     }
+  }
+
+  Future<void> _markBroken(bool broken) async {
+    setState(() => _broken = broken);
+    await Db.instance.setBroken(widget.video['id'] as int, broken);
   }
 
   void _seek(int seconds) =>
@@ -143,6 +151,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
               onPressed: ready ? () => _setFull(true) : null,
               icon: const Icon(Icons.fullscreen),
               label: const Text('Tela cheia')),
+          const SizedBox(width: 12),
+          OutlinedButton.icon(
+              onPressed: () => _markBroken(!_broken),
+              icon: Icon(_broken ? Icons.flag : Icons.flag_outlined),
+              label: Text(_broken ? 'Marcado com problema' : 'Link com problema')),
           const Spacer(),
           if (widget.upNext != null)
             Text(widget.upNext!, style: const TextStyle(fontSize: 18, color: Color(0xFF00E5FF))),

@@ -29,12 +29,13 @@ class Db {
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 9,
+        version: 10,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
           await _createGame(db);
           await _addTotalRounds(db);
+          await _addBroken(db);
           await _addSeedSongs(db);
           if (repertoire != null) await _addRepertoire(db, repertoire);
         },
@@ -51,6 +52,7 @@ class Db {
                 where: "youtube_id IN ('920HGv3vVjM', 'lKxLxfyBhGE')");
           }
           if (from < 9 && repertoire != null) await _addRepertoire(db, repertoire);
+          if (from < 10) await _addBroken(db);
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
@@ -88,6 +90,13 @@ class Db {
   /// No Multiplayer, rodadas = quantas músicas cada pessoa canta.
   static Future<void> _addTotalRounds(Database db) => db
       .execute('ALTER TABLE sessions ADD COLUMN total_rounds INTEGER NOT NULL DEFAULT 3');
+
+  /// Marca de "link com problema", para corrigir depois em Gerenciar.
+  static Future<void> _addBroken(Database db) =>
+      db.execute('ALTER TABLE videos ADD COLUMN broken INTEGER NOT NULL DEFAULT 0');
+
+  Future<void> setBroken(int videoId, bool broken) => _db
+      .update('videos', {'broken': broken ? 1 : 0}, where: 'id = ?', whereArgs: [videoId]);
 
   /// Aplica o padrão nas músicas cadastradas antes dele.
   static Future<void> _normalizeTitles(Database db) async {

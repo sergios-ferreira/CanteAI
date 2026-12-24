@@ -10,3 +10,9 @@
 
 - Conferir se os links abrem e tocam (não foram verificados).
 - Tempo para abrir o app e navegar com o banco cheio, inclusive em Gerenciar.
+
+## Gerenciar e links (desenvolvido, não testado)
+
+- Busca por música, artista ou categoria; a lista carrega conforme a rolagem.
+- Botão "Link com problema" no player. Erro do YouTube marca sozinho.
+- Filtro "Com problema" em Gerenciar; trocar o link ou clicar na bandeira desmarca.
