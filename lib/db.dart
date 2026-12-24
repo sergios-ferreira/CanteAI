@@ -29,7 +29,7 @@ class Db {
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 11,
+        version: 12,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
@@ -53,6 +53,7 @@ class Db {
           }
           if (from < 10) await _addBroken(db);
           if (from < 11 && repertoire != null) await _addRepertoire(db, repertoire);
+          if (from < 12) await _splitBregaCalypso(db);
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
@@ -146,6 +147,27 @@ class Db {
             (v['youtube_id'] == youtubeId ||
                 _songKey(v['title'] as String, v['artist'] as String) == key))
         .firstOrNull;
+  }
+
+  /// A antiga categoria "Brega e Calypso" vira duas.
+  static Future<void> _splitBregaCalypso(Database db) async {
+    final old = await db.query('categories', where: "name = 'Brega e Calypso'");
+    if (old.isEmpty) return;
+    Future<int> category(String name) async {
+      final found = await db.query('categories', where: 'name = ?', whereArgs: [name]);
+      return found.isNotEmpty
+          ? found.first['id'] as int
+          : await db.insert('categories', {'name': name});
+    }
+
+    final from = old.first['id'];
+    await db.update('videos', {'category_id': await category('Calypso')},
+        where: "category_id = ? AND artist IN "
+            "('BANDA CALYPSO', 'COMPANHIA DO CALYPSO', 'JOELMA', 'MUSA DO CALYPSO')",
+        whereArgs: [from]);
+    await db.update('videos', {'category_id': await category('Brega')},
+        where: 'category_id = ?', whereArgs: [from]);
+    await db.delete('categories', where: 'id = ?', whereArgs: [from]);
   }
 
   /// Entra uma vez só, sem repetir vídeo nem música, em nenhuma categoria.

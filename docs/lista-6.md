@@ -65,22 +65,8 @@ Links ainda não testados.
 - CAFÉ E AMOR | UNHA PINTADA | https://youtu.be/cM1LIakbTo4
 - CONDENADO | UNHA PINTADA | https://youtu.be/9YALBDQOW8U
 
-## Brega e Calypso
+## Brega
 
-- A CURA | BANDA CALYPSO | https://youtu.be/MZ_eOB3FvuI
-- ATAQUE DE UM LEÃO | BANDA CALYPSO | https://youtu.be/u27ldmnB7n0
-- CAVALO MANCO | BANDA CALYPSO | https://youtu.be/Wops4csM7Mc
-- DANÇANDO CALYPSO | BANDA CALYPSO | https://youtu.be/sgJ0bAmsP88
-- DISSE ADEUS | BANDA CALYPSO | https://youtu.be/x_-3KGwW8tw
-- EU TE AGRADEÇO SENHOR | BANDA CALYPSO | https://youtu.be/yhmpgeFAmRc
-- NENÊ | BANDA CALYPSO | https://youtu.be/O9FsmEEj4L8
-- PAIXÃO LETAL | BANDA CALYPSO | https://youtu.be/02fSGgKbCTY
-- PÁSSAROS NOTURNOS | BANDA CALYPSO | https://youtu.be/ag_d55wWsYc
-- A LÍNGUA DO P | COMPANHIA DO CALYPSO | https://youtu.be/Y1hpZfPtBeE
-- SE MANCOL | COMPANHIA DO CALYPSO | https://youtu.be/QXczzSE4Pd8
-- CORAÇÃO VENCEDOR | JOELMA | https://youtu.be/8A9SQpHTiTY
-- CÚMBIA DO AMOR | JOELMA | https://youtu.be/PBJ6XkkPGJw
-- BABY FALA PRA MIM | MUSA DO CALYPSO | https://youtu.be/hpN8-sVhN1g
 - A GAROTA PROIBIDA | ADELINO NASCIMENTO | https://youtu.be/ezITXjZRhNM
 - MOMENTO INFELIZ | ADELINO NASCIMENTO | https://youtu.be/MpPazX6BLiY
 - NÃO TOQUE ESSA MÚSICA | ADELINO NASCIMENTO | https://youtu.be/kKfc78MxbkI
@@ -149,6 +135,23 @@ Links ainda não testados.
 - INDIFERENÇA | ZEZO | https://youtu.be/Z35OINWCEgw
 - MEU VÍCIO É VOCÊ | ZEZO | https://youtu.be/IK9Dgl2xvro
 - SEMPRE SERÁ | ZEZO | https://youtu.be/vNcVtnOPRYU
+
+## Calypso
+
+- A CURA | BANDA CALYPSO | https://youtu.be/MZ_eOB3FvuI
+- ATAQUE DE UM LEÃO | BANDA CALYPSO | https://youtu.be/u27ldmnB7n0
+- CAVALO MANCO | BANDA CALYPSO | https://youtu.be/Wops4csM7Mc
+- DANÇANDO CALYPSO | BANDA CALYPSO | https://youtu.be/sgJ0bAmsP88
+- DISSE ADEUS | BANDA CALYPSO | https://youtu.be/x_-3KGwW8tw
+- EU TE AGRADEÇO SENHOR | BANDA CALYPSO | https://youtu.be/yhmpgeFAmRc
+- NENÊ | BANDA CALYPSO | https://youtu.be/O9FsmEEj4L8
+- PAIXÃO LETAL | BANDA CALYPSO | https://youtu.be/02fSGgKbCTY
+- PÁSSAROS NOTURNOS | BANDA CALYPSO | https://youtu.be/ag_d55wWsYc
+- A LÍNGUA DO P | COMPANHIA DO CALYPSO | https://youtu.be/Y1hpZfPtBeE
+- SE MANCOL | COMPANHIA DO CALYPSO | https://youtu.be/QXczzSE4Pd8
+- CORAÇÃO VENCEDOR | JOELMA | https://youtu.be/8A9SQpHTiTY
+- CÚMBIA DO AMOR | JOELMA | https://youtu.be/PBJ6XkkPGJw
+- BABY FALA PRA MIM | MUSA DO CALYPSO | https://youtu.be/hpN8-sVhN1g
 
 ## Disney
 
