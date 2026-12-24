@@ -89,7 +89,7 @@ class Db {
       )''');
   }
 
-  /// No Multiplayer, rodadas = quantas músicas cada pessoa canta.
+  /// Com Vários Cantores, rodadas = quantas músicas cada pessoa canta.
   static Future<void> _addTotalRounds(Database db) => db
       .execute('ALTER TABLE sessions ADD COLUMN total_rounds INTEGER NOT NULL DEFAULT 3');
 
@@ -257,7 +257,7 @@ class Db {
     await _db.update('singers', {'active': 0}, where: 'id = ?', whereArgs: [singerId]);
   }
 
-  // --- Multiplayer ---
+  // --- Vários Cantores ---
 
   Future<void> setTotalRounds(int sessionId, int total) async {
     await _db.update('sessions', {'total_rounds': total}, where: 'id = ?', whereArgs: [sessionId]);
@@ -343,7 +343,7 @@ class Db {
       WHERE s.session_id = ? AND p.score IS NOT NULL AND p.round <= ?
       GROUP BY s.id ORDER BY average DESC, songs DESC, s.name''', [sessionId, maxRound ?? 1000]);
 
-  /// Ranking do Single Player: as músicas da própria pessoa, da maior nota para a menor.
+  /// Ranking do Único Cantor: as músicas da própria pessoa, da maior nota para a menor.
   Future<List<DbRow>> songRanking(int singerId) => _db.rawQuery('''
       SELECT COALESCE(v.title, 'Música apagada') AS title, p.score
       FROM performances p LEFT JOIN videos v ON v.id = p.video_id

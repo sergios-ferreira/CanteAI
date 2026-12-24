@@ -5,7 +5,7 @@ import 'movement.dart';
 import 'screens/round_summary.dart';
 import 'sing.dart';
 
-/// Canta a próxima apresentação do Multiplayer e, no fim da rodada, mostra o ranking.
+/// Canta a próxima apresentação de Vários Cantores e, no fim da rodada, mostra o ranking.
 Future<void> playTurn(BuildContext context, int sessionId, DbRow turn) async {
   final singerId = turn['singer_id'] as int;
   final round = turn['round'] as int;

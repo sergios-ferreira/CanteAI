@@ -1,6 +1,6 @@
 # Regras de negócio
 
-## Single Player
+## Único Cantor
 
 - Uma pessoa só.
 - Monta uma lista com quantas músicas quiser. Não existe rodada.
@@ -8,7 +8,7 @@
 - O ranking é das próprias músicas, da maior nota para a menor, com a média.
 - Não concorre com ninguém. Zerar apaga só as notas e a fila dessa pessoa.
 
-## Multiplayer
+## Vários Cantores
 
 - Várias pessoas. Define-se a quantidade de rodadas (padrão 3), que é quantas músicas cada um canta.
 - Cada pessoa escolhe todas as suas músicas antes; a quantidade é igual para todos.

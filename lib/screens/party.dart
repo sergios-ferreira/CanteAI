@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../scaled.dart';
 import '../db.dart';
+import '../game_mode.dart';
 import '../ranking_table.dart';
 import '../sing.dart';
 import '../turn.dart';
 import 'picker.dart';
 
-/// Modos com placar: Single Player (uma pessoa e uma fila) e Multiplayer (rodadas).
+/// Modos com placar: Único Cantor (uma pessoa e uma fila) e Vários Cantores (rodadas).
 class PartyScreen extends StatefulWidget {
   const PartyScreen({super.key});
 
@@ -17,7 +18,7 @@ class PartyScreen extends StatefulWidget {
 
 class _PartyScreenState extends State<PartyScreen> {
   final _name = TextEditingController();
-  String _mode = 'multi';
+  String _mode = gameMode;
   DbRow? _session;
   List<DbRow> _singers = [];
   List<DbRow> _queue = [];
@@ -181,7 +182,7 @@ class _PartyScreenState extends State<PartyScreen> {
             : 'Zerar a pontuação da noite?'),
         content: Text(_solo
             ? 'As notas e a fila desta pessoa são apagadas.'
-            : 'As notas e rodadas do Multiplayer são apagadas. Os nomes continuam.'),
+            : 'As notas e rodadas de Vários Cantores são apagadas. Os nomes continuam.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Zerar')),
@@ -390,13 +391,13 @@ class _PartyScreenState extends State<PartyScreen> {
               children: [
                 SegmentedButton<String>(
                   segments: const [
-                    ButtonSegment(value: 'single', label: Text('Single Player'), icon: Icon(Icons.person)),
-                    ButtonSegment(value: 'multi', label: Text('Multiplayer'), icon: Icon(Icons.groups)),
+                    ButtonSegment(value: 'single', label: Text('Único Cantor'), icon: Icon(Icons.person)),
+                    ButtonSegment(value: 'multi', label: Text('Vários Cantores'), icon: Icon(Icons.groups)),
                   ],
                   selected: {_mode},
                   onSelectionChanged: (v) {
                     setState(() {
-                      _mode = v.first;
+                      _mode = gameMode = v.first;
                       _session = null;
                       _singers = [];
                       _queue = [];

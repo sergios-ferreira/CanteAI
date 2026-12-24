@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'db.dart';
 import 'movement.dart';
 
-/// Placar do Multiplayer: nota de cada rodada, média e movimento.
+/// Placar de Vários Cantores: nota de cada rodada, média e movimento.
 /// "X" é rodada que a pessoa não cantou; "-" é rodada que ainda vem.
 class RankingTable extends StatelessWidget {
   const RankingTable({

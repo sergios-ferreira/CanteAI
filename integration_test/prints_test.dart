@@ -97,11 +97,9 @@ void main() {
     await settle();
 
     await tester.tap(find.text('Placar'));
+    await shot('10-unico-cantor');
+    await tester.tap(find.text('Vários Cantores'));
     await shot('8-placar');
-    await tester.tap(find.text('Single Player'));
-    await shot('10-single-player');
-    await tester.tap(find.text('Multiplayer'));
-    await settle();
     // O cartão da Duda fica abaixo da dobra: rola a coluna da esquerda até ele.
     await tester.dragUntilVisible(
         find.textContaining('Escolher 1'), find.byType(ListView).first, const Offset(0, -200));

@@ -23,7 +23,7 @@ O primeiro comando gera a pasta `windows/`.
 
 - **Gerenciar**: cadastra categorias, músicas (cole o link e clique na lupa) e frases.
 - **Buscar**: acha a música por título, artista ou categoria.
-- **Placar**: modo **Single Player** (seu nome e uma fila de músicas) ou **Multiplayer** (cada um escolhe as músicas antes e todos cantam alternados por rodada). Regras em `docs/regras.md`.
+- **Placar**: modo **Único Cantor** (seu nome e uma fila de músicas) ou **Vários Cantores** (cada um escolhe as músicas antes e todos cantam alternados por rodada). Regras em `docs/regras.md`.
 - **Fila**: músicas em sequência, sem placar (some ao fechar o app).
 - **F11**: tela cheia, para o projetor.
 - **Tela cheia** (no player): só o vídeo na tela; sai pelo botão no canto.

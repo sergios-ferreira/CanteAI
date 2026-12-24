@@ -20,7 +20,7 @@ class ResultScreen extends StatefulWidget {
   /// Nome de quem cantou, nos modos com placar.
   final String? singer;
 
-  /// Posição no ranking, no Multiplayer.
+  /// Posição no ranking, com Vários Cantores.
   final String? note;
 
   @override

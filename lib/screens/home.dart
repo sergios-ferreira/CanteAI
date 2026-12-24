@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../covers.dart';
 import '../db.dart';
+import '../game_mode.dart';
 import '../scaled.dart';
 import '../sing.dart';
 import '../song_queue.dart';
@@ -83,6 +84,9 @@ class _HomeScreenState extends State<HomeScreen> {
     for (final singer in await db.singers(id)) {
       if ((await db.missingRounds(id, singer['id'] as int, total)).isNotEmpty) next = null;
     }
+    // Placar e rodadas só existem com vários cantores.
+    final group = gameMode == 'multi';
+    if (!group) next = null;
     if (!mounted) return;
     setState(() {
       _categories = categories;
@@ -91,7 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
       DbRow? same(DbRow? old) => videos.where((v) => v['id'] == old?['id']).firstOrNull;
       _selected = same(_selected);
       _featured = same(_featured) ?? _draw(videos);
-      _ranking = ranking;
+      _ranking = group ? ranking : [];
       _next = next;
       _sessionId = id;
       _totalRounds = total;
@@ -214,7 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// A música clicada; sem ela, a vez no Multiplayer ou uma sugestão sorteada.
+  /// A música clicada; sem ela, a vez com Vários Cantores ou uma sugestão sorteada.
   Widget _hero(DbRow? video) {
     final next = _selected == null ? _next : null;
     return SizedBox(
