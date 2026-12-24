@@ -96,6 +96,14 @@ void main() {
     await mouse.removePointer();
     await settle();
 
+    // Busca: adiciona na fila sem sair da tela.
+    await tester.tap(find.byIcon(Icons.search).first);
+    await settle();
+    await tester.tap(find.text('Adicionar à fila').first);
+    await shot('14-busca-fila');
+    await tester.pageBack();
+    await settle();
+
     await tester.tap(find.text('Placar'));
     await shot('10-unico-cantor');
     await tester.tap(find.text('Vários Cantores'));

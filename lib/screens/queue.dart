@@ -9,10 +9,8 @@ import 'picker.dart';
 class QueueScreen extends StatelessWidget {
   const QueueScreen({super.key});
 
-  Future<void> _add(BuildContext context) async {
-    final video = await pickSong(context, title: 'Adicionar à fila');
-    if (video != null) enqueueSong(video);
-  }
+  Future<void> _add(BuildContext context) =>
+      pickSong(context, title: 'Adicionar à fila', queue: commonQueue, keepOpen: true);
 
   /// Toca em sequência. Voltar no meio de uma música para a fila.
   Future<void> _playAll(BuildContext context) async {

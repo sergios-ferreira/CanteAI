@@ -128,10 +128,23 @@ class _PartyScreenState extends State<PartyScreen> {
   }
 
   Future<void> _addToQueue() async {
-    final singerId = _singers.last['id'] as int;
-    final video = await pickSong(context, title: 'Adicionar à fila');
-    if (video == null) return;
-    await Db.instance.enqueue(singerId, video['id'] as int);
+    final singer = _singers.last;
+    final id = singer['id'] as int;
+    final db = Db.instance;
+    await pickSong(
+      context,
+      title: 'Adicionar à fila de ${singer['name']}',
+      keepOpen: true,
+      queue: QueueTarget(
+        videoIds: () async => {for (final v in await db.queue(id)) v['id'] as int},
+        add: (video) => db.enqueue(id, video['id'] as int),
+        remove: (video) async {
+          final item =
+              (await db.queue(id)).where((v) => v['id'] == video['id']).lastOrNull;
+          if (item != null) await db.delete('performances', item['queue_id'] as int);
+        },
+      ),
+    );
     await _load();
   }
 

@@ -8,13 +8,17 @@ import 'theme.dart';
 
 /// Pôster da música: cresce com o mouse ou o teclado, como num catálogo de filmes.
 class VideoCard extends StatefulWidget {
-  const VideoCard({super.key, required this.video, required this.onTap, this.category});
+  const VideoCard(
+      {super.key, required this.video, required this.onTap, this.category, this.badge});
 
   final DbRow video;
   final VoidCallback onTap;
 
   /// Nome da categoria, mostrado nos resultados de busca.
   final String? category;
+
+  /// Botão por cima da capa, no canto.
+  final Widget? badge;
 
   @override
   State<VideoCard> createState() => _VideoCardState();
@@ -46,22 +50,29 @@ class _VideoCardState extends State<VideoCard> {
               children: [
                 AspectRatio(
                   aspectRatio: 16 / 9,
-                  child: Container(
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: const [
-                        BoxShadow(color: Colors.black87, blurRadius: 18, offset: Offset(0, 8))
-                      ],
-                    ),
-                    foregroundDecoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                          width: active ? 3 : 1,
-                          color: active ? Colors.white : const Color(0x22FFFFFF)),
-                    ),
-                    child: Cover(
-                        videoId: video['youtube_id'] as String, seed: video['id'] as int),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Container(
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: const [
+                            BoxShadow(color: Colors.black87, blurRadius: 18, offset: Offset(0, 8))
+                          ],
+                        ),
+                        foregroundDecoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                              width: active ? 3 : 1,
+                              color: active ? Colors.white : const Color(0x22FFFFFF)),
+                        ),
+                        child: Cover(
+                            videoId: video['youtube_id'] as String, seed: video['id'] as int),
+                      ),
+                      if (widget.badge != null)
+                        Positioned(top: 8, right: 8, child: widget.badge!),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 10),

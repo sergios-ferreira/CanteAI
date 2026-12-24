@@ -127,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _search() async {
-    final video = await pickSong(context);
+    final video = await pickSong(context, queue: commonQueue);
     if (video != null && mounted) _select(video);
   }
 
