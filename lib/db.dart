@@ -4,7 +4,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'score.dart';
 import 'seed_phrases.dart';
-import 'seed_songs.dart';
 
 typedef DbRow = Map<String, Object?>;
 
@@ -22,18 +21,16 @@ class Db {
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 4,
+        version: 3,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
           await _createGame(db);
           await _addTotalRounds(db);
-          await _addSeedSongs(db);
         },
         onUpgrade: (db, from, to) async {
           if (from < 2) await _createGame(db);
           if (from < 3) await _addTotalRounds(db);
-          if (from < 4) await _addSeedSongs(db);
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
@@ -71,26 +68,6 @@ class Db {
   /// No Multiplayer, rodadas = quantas músicas cada pessoa canta.
   static Future<void> _addTotalRounds(Database db) => db
       .execute('ALTER TABLE sessions ADD COLUMN total_rounds INTEGER NOT NULL DEFAULT 3');
-
-  /// Entra uma vez só: se a pessoa apagar as músicas, elas não voltam.
-  /// Links que já foram cadastrados não são repetidos.
-  static Future<void> _addSeedSongs(Database db) async {
-    final found = await db.query('categories',
-        where: 'lower(name) = ?', whereArgs: [seedCategory.toLowerCase()]);
-    final category = found.isNotEmpty
-        ? found.first['id'] as int
-        : await db.insert('categories', {'name': seedCategory});
-    for (final song in seedSongs) {
-      final same = await db.query('videos', where: 'youtube_id = ?', whereArgs: [song.id]);
-      if (same.isNotEmpty) continue;
-      await db.insert('videos', {
-        'category_id': category,
-        'title': song.title,
-        'artist': song.artist,
-        'youtube_id': song.id,
-      });
-    }
-  }
 
   // --- Jogo: uma noite por modo ('single' ou 'multi') ---
 
