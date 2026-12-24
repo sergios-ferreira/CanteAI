@@ -30,7 +30,7 @@ class _PickerScreenState extends State<PickerScreen> {
   }
 
   Future<void> _load() async {
-    final videos = await Db.instance.videos();
+    final videos = await Db.instance.videos(playable: true);
     final categories = await Db.instance.categories();
     if (!mounted) return;
     setState(() {

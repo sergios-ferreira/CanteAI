@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _load() async {
     final db = Db.instance;
     final categories = await db.categories();
-    final videos = await db.videos();
+    final videos = await db.videos(playable: true);
     final session = await db.session('multi');
     final id = session['id'] as int;
     final total = session['total_rounds'] as int;

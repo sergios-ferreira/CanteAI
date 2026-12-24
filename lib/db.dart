@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'broken_links.dart';
 import 'score.dart';
 import 'search.dart';
 import 'seed_phrases.dart';
@@ -29,7 +30,7 @@ class Db {
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 13,
+        version: 14,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
@@ -38,6 +39,7 @@ class Db {
           await _addBroken(db);
           await _addSeedSongs(db);
           if (repertoire != null) await _addRepertoire(db, repertoire);
+          await _flagBrokenLinks(db);
         },
         onUpgrade: (db, from, to) async {
           if (from < 2) await _createGame(db);
@@ -55,6 +57,7 @@ class Db {
           if (from < 11 && repertoire != null) await _addRepertoire(db, repertoire);
           if (from < 12) await _splitBregaCalypso(db);
           if (from < 13) await _createTecnobrega(db);
+          if (from < 14) await _flagBrokenLinks(db);
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
@@ -96,6 +99,10 @@ class Db {
   /// Marca de "link com problema", para corrigir depois em Gerenciar.
   static Future<void> _addBroken(Database db) =>
       db.execute('ALTER TABLE videos ADD COLUMN broken INTEGER NOT NULL DEFAULT 0');
+
+  static Future<void> _flagBrokenLinks(Database db) => db.update('videos', {'broken': 1},
+      where: 'youtube_id IN (${List.filled(brokenLinks.length, '?').join(', ')})',
+      whereArgs: brokenLinks);
 
   Future<void> setBroken(int videoId, bool broken) => _db
       .update('videos', {'broken': broken ? 1 : 0}, where: 'id = ?', whereArgs: [videoId]);
@@ -387,7 +394,9 @@ class Db {
   }
 
   Future<List<DbRow>> categories() => _db.query('categories', orderBy: 'name');
-  Future<List<DbRow>> videos() => _db.query('videos', orderBy: 'title');
+  /// Com [playable], ficam de fora as marcadas com problema (só o Gerenciar as mostra).
+  Future<List<DbRow>> videos({bool playable = false}) =>
+      _db.query('videos', where: playable ? 'broken = 0' : null, orderBy: 'title');
   Future<List<DbRow>> phrases(Band band) =>
       _db.query('phrases', where: 'band = ?', whereArgs: [band.name], orderBy: 'id');
 

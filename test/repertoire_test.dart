@@ -13,6 +13,9 @@ void main() {
 
     expect(ids, hasLength(videos.length));
     expect(videos.length, greaterThan(1400));
+    // Os links que não tocam ficam marcados e fora das telas de escolha.
+    final playable = await Db.instance.videos(playable: true);
+    expect(videos.length - playable.length, greaterThan(400));
     await Db.instance.close();
   });
 
@@ -53,6 +56,7 @@ void main() {
     expect(of('TESTE GABY AMARANTOS'), 'Tecnobrega');
     expect(of('TESTE REGINALDO ROSSI'), 'Brega');
     expect(videos.length, greaterThan(1800));
+    expect((await Db.instance.videos(playable: true)).length, lessThan(videos.length - 400));
     await Db.instance.close();
     dir.deleteSync(recursive: true);
   });
