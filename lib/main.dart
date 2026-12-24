@@ -5,6 +5,7 @@ import 'package:window_manager/window_manager.dart';
 
 import 'db.dart';
 import 'screens/home.dart';
+import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,11 +35,7 @@ class CanteAiApp extends StatelessWidget {
       child: MaterialApp(
         title: 'CanteAí',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          colorSchemeSeed: const Color(0xFFFF2E88),
-          scaffoldBackgroundColor: const Color(0xFF0E0B16),
-        ),
+        theme: buildTheme(),
         home: const HomeScreen(),
       ),
     );

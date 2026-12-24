@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../scaled.dart';
 import '../db.dart';
 import '../ranking_table.dart';
 
@@ -45,7 +46,7 @@ class _RoundSummaryScreenState extends State<RoundSummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final winner = _table?.ranking.firstOrNull?['name'];
-    return Scaffold(
+    return Scaled(child: Scaffold(
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),
@@ -67,6 +68,6 @@ class _RoundSummaryScreenState extends State<RoundSummaryScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 }

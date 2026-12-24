@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../scaled.dart';
 import '../db.dart';
 import '../sing.dart';
 import '../song_queue.dart';
@@ -31,7 +32,7 @@ class QueueScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Scaled(child: Scaffold(
       appBar: AppBar(title: const Text('Fila de músicas')),
       body: ValueListenableBuilder<List<DbRow>>(
         valueListenable: songQueue,
@@ -64,6 +65,6 @@ class QueueScreen extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

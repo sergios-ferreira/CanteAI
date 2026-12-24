@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../scaled.dart';
 import '../db.dart';
 import '../search.dart';
 import '../video_card.dart';
@@ -47,7 +48,7 @@ class _PickerScreenState extends State<PickerScreen> {
               _categories[v['category_id']] ?? '',
             ]))
         .toList();
-    return Scaffold(
+    return Scaled(child: Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       body: Column(
         children: [
@@ -67,7 +68,7 @@ class _PickerScreenState extends State<PickerScreen> {
                 : GridView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 320, mainAxisExtent: 250),
+                        maxCrossAxisExtent: 310, mainAxisExtent: 250),
                     itemCount: found.length,
                     itemBuilder: (_, i) => VideoCard(
                       video: found[i],
@@ -78,6 +79,6 @@ class _PickerScreenState extends State<PickerScreen> {
           ),
         ],
       ),
-    );
+    ));
   }
 }

@@ -3,8 +3,11 @@ import 'dart:math';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
+import '../scaled.dart';
+import '../covers.dart';
 import '../db.dart';
 import '../score.dart';
+import '../theme.dart';
 
 class ResultScreen extends StatefulWidget {
   /// [score] fixa a nota (usado nos testes); sem ele, é sorteada.
@@ -60,9 +63,15 @@ class _ResultScreenState extends State<ResultScreen> {
       Band.mid => const Color(0xFFFFD23F),
       Band.low => const Color(0xFFFF4D4D),
     };
-    return Scaffold(
-      body: Center(
-        child: Padding(
+    return Scaled(child: Scaffold(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Palco escurecido atrás da nota.
+          StageArt(seed: Band.of(_score).index, mic: false),
+          const ColoredBox(color: Color(0x88000000)),
+          Center(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -75,8 +84,9 @@ class _ResultScreenState extends State<ResultScreen> {
                 duration: const Duration(seconds: 2),
                 builder: (_, value, __) => Text('$value',
                     style: TextStyle(
+                        fontFamily: displayFont,
                         fontSize: 200,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                         color: color,
                         shadows: [Shadow(color: color, blurRadius: 40)])),
               ),
@@ -98,6 +108,8 @@ class _ResultScreenState extends State<ResultScreen> {
           ),
         ),
       ),
-    );
+        ],
+      ),
+    ));
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../scaled.dart';
 import '../db.dart';
 import '../ranking_table.dart';
 import '../sing.dart';
@@ -379,7 +380,7 @@ class _PartyScreenState extends State<PartyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Scaled(child: Scaffold(
       appBar: AppBar(title: const Text('Placar')),
       body: Row(
         children: [
@@ -431,6 +432,6 @@ class _PartyScreenState extends State<PartyScreen> {
           Expanded(child: _solo ? _soloBoard() : _scoreboard()),
         ],
       ),
-    );
+    ));
   }
 }

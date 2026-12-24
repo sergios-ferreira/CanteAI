@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../scaled.dart';
 import '../db.dart';
 import '../score.dart';
 import '../youtube.dart';
@@ -116,7 +117,7 @@ class _ManageScreenState extends State<ManageScreen> {
   @override
   Widget build(BuildContext context) {
     final names = {for (final c in _categories) c['id']: c['name'] as String};
-    return DefaultTabController(
+    return Scaled(child: DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
@@ -172,7 +173,7 @@ class _ManageScreenState extends State<ManageScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
