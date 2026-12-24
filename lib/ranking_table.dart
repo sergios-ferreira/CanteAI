@@ -21,7 +21,7 @@ class RankingTable extends StatelessWidget {
   final int totalRounds;
   final int currentRound;
 
-  String _cell(Object? singerId, int round) {
+  String cell(Object? singerId, int round) {
     for (final p in plan) {
       if (p['singer_id'] == singerId && p['round'] == round && p['score'] != null) {
         return '${p['score']}';
@@ -49,7 +49,7 @@ class RankingTable extends StatelessWidget {
             DataRow(cells: [
               DataCell(Text('${i + 1}º')),
               DataCell(Text(ranking[i]['name'] as String, style: const TextStyle(fontSize: 20))),
-              for (var r = 1; r <= totalRounds; r++) DataCell(Text(_cell(ranking[i]['id'], r))),
+              for (var r = 1; r <= totalRounds; r++) DataCell(Text(cell(ranking[i]['id'], r))),
               DataCell(Text((ranking[i]['average'] as num).toStringAsFixed(1),
                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
               DataCell(Text(before.isEmpty

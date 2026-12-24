@@ -143,6 +143,11 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Text(label),
       );
 
+  void _goHome() {
+    _show(0);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
   Widget _topBar() => Container(
         height: 92,
         padding: const EdgeInsets.fromLTRB(48, 0, 36, 16),
@@ -153,17 +158,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 colors: [Color(0xE60B0910), Color(0x000B0910)])),
         child: Row(
           children: [
-            const Text('CanteAí',
-                style: TextStyle(
-                    fontFamily: displayFont,
-                    fontSize: 34,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.neon)),
+            InkWell(
+              onTap: _goHome,
+              borderRadius: BorderRadius.circular(8),
+              child: const Text('CanteAí',
+                  style: TextStyle(
+                      fontFamily: displayFont,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.neon)),
+            ),
             const SizedBox(width: 32),
-            _navItem('Início', () {
-              _show(0);
-              if (_scroll.hasClients) _scroll.jumpTo(0);
-            }, selected: _tab == 0),
+            _navItem('Início', _goHome, selected: _tab == 0),
             _navItem('Fila', () => _show(1), selected: _tab == 1),
             _navItem('Placar', () => _show(2), selected: _tab == 2),
             const Spacer(),

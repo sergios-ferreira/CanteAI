@@ -78,16 +78,25 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// A janela já estava em tela cheia (F11) antes do botão?
   bool _wasFullScreen = false;
 
-  /// Contagem antes de a música começar; null depois que ela começa.
-  int? _count = 3;
+  /// Contagem na tela. Ela corre enquanto o vídeo carrega por trás.
+  int _count = 3;
   Timer? _countdown;
+  bool _videoReady = false;
+  bool _started = false;
 
-  /// Se o player não avisar que está pronto, conta mesmo assim.
+  /// Se o player não avisar que está pronto, começa mesmo assim.
   Timer? _giveUp;
 
   @override
   void initState() {
     super.initState();
+    _countdown = Timer.periodic(const Duration(seconds: 1), (timer) {
+      setState(() => _count--);
+      if (_count == 0) {
+        timer.cancel();
+        _tryStart();
+      }
+    });
     _start();
   }
 
@@ -107,7 +116,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _youtubeFull = _controller.containsFullScreenElementChanged.listen(_setFull);
       await _controller.loadUrl('https://$_host/player.html?v=${widget.video['youtube_id']}');
       if (!mounted) return;
-      _giveUp = Timer(const Duration(seconds: 10), _startCountdown);
+      _giveUp = Timer(const Duration(seconds: 10), _onVideoReady);
       setState(() {});
     } catch (e) {
       if (mounted) setState(() => _error = 'Não foi possível abrir o player: $e');
@@ -117,7 +126,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _onMessage(dynamic message) {
     if (!mounted || _finished) return;
     if (message == 'ready') {
-      _startCountdown();
+      _onVideoReady();
     } else if (message == 'ended') {
       _finished = true;
       Navigator.pop(context, true);
@@ -129,22 +138,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
   }
 
-  void _startCountdown() {
-    if (!mounted || _countdown != null || _error != null) return;
+  void _onVideoReady() {
     _giveUp?.cancel();
-    setState(() {
-      _countdown = Timer.periodic(const Duration(seconds: 1), (timer) {
-        if (_error != null) {
-          timer.cancel();
-        } else if (_count! > 1) {
-          setState(() => _count = _count! - 1);
-        } else {
-          timer.cancel();
-          setState(() => _count = null);
-          _controller.executeScript('start()');
-        }
-      });
-    });
+    _videoReady = true;
+    _tryStart();
+  }
+
+  /// Começa quando a contagem terminou e o vídeo está pronto.
+  void _tryStart() {
+    if (!mounted || _started || _count > 0 || !_videoReady || _error != null) return;
+    setState(() => _started = true);
+    _controller.executeScript('start()');
   }
 
   /// Cobre o vídeo parado enquanto o cantor se prepara.
@@ -167,8 +171,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
               SizedBox(
                 height: 240,
                 child: Center(
-                  child: _countdown == null
-                      ? const CircularProgressIndicator()
+                  child: _count == 0
+                      ? const Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(),
+                            SizedBox(height: 16),
+                            Text('Carregando a música...', style: TextStyle(fontSize: 22)),
+                          ],
+                        )
                       : AnimatedSwitcher(
                           duration: const Duration(milliseconds: 300),
                           transitionBuilder: (child, animation) => ScaleTransition(
@@ -215,7 +226,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   Widget _bar() {
-    final ready = _controller.value.isInitialized && _error == null && _count == null;
+    final ready = _controller.value.isInitialized && _error == null && _started;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Row(
@@ -293,7 +304,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   fit: StackFit.expand,
                   children: [
                     body,
-                    if (_count != null && _error == null) _getReady(),
+                    if (!_started && _error == null) _getReady(),
                     if (_full)
                       Positioned(
                         top: 16,
