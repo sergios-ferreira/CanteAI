@@ -170,6 +170,8 @@ class _VideoRowState extends State<VideoRow> {
                     child: ListView.builder(
                       controller: _scroll,
                       scrollDirection: Axis.horizontal,
+                      // Os próximos pôsteres já ficam prontos fora da tela.
+                      scrollCacheExtent: ScrollCacheExtent.pixels(1500),
                       padding: const EdgeInsets.symmetric(horizontal: 42),
                       itemCount: widget.videos.length,
                       itemBuilder: (_, i) => VideoCard(

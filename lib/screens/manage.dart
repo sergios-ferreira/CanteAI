@@ -166,6 +166,8 @@ class _ManageScreenState extends State<ManageScreen> {
           child: ListView.builder(
             // Uma busca nova começa do topo; editar mantém a posição.
             key: PageStorageKey('musicas|$_onlyBroken|$_query'),
+            // Monta com folga o que está abaixo, antes de aparecer na tela.
+            scrollCacheExtent: ScrollCacheExtent.pixels(3000),
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: shown.length,
             itemBuilder: (_, i) {

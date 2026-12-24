@@ -189,6 +189,8 @@ class _HomeScreenState extends State<HomeScreen> {
             else
               ListView(
               controller: _scroll,
+              // Fileiras e capas já carregam antes de chegar na tela.
+              scrollCacheExtent: ScrollCacheExtent.pixels(1500),
               padding: const EdgeInsets.only(bottom: 32),
               children: [
                 _hero(_selected ?? _next ?? _featured),
