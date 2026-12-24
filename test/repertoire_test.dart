@@ -15,4 +15,43 @@ void main() {
     expect(videos.length, greaterThan(1400));
     await Db.instance.close();
   });
+
+  test('atualiza o banco antigo e separa Brega, Calypso e Tecnobrega', () async {
+    final json = File('assets/musicas/repertorio.json').readAsStringSync();
+    final dir = Directory.systemTemp.createTempSync('canteai');
+    final path = '${dir.path}/antigo.db';
+
+    // Um banco como o de antes: categoria junta e sem o repertório novo.
+    await Db.open(path: path);
+    final old = await Db.instance.save('categories', {'name': 'Brega e Calypso'});
+    var n = 0;
+    for (final artist in ['JOELMA', 'GABY AMARANTOS', 'REGINALDO ROSSI']) {
+      await Db.instance.save('videos', {
+        'category_id': old,
+        'title': 'TESTE $artist',
+        'artist': artist,
+        'youtube_id': 'antigo0000${n++}',
+      });
+    }
+    await Db.instance.close();
+    final raw = await databaseFactoryFfi.openDatabase(path);
+    await raw.execute('PRAGMA user_version = 10');
+    await raw.close();
+
+    await Db.open(path: path, repertoire: json);
+    final names = {
+      for (final c in await Db.instance.categories()) c['id']: c['name'] as String
+    };
+    final videos = await Db.instance.videos();
+    String of(String title) =>
+        names[videos.firstWhere((v) => v['title'] == title)['category_id']]!;
+
+    expect(names.values, isNot(contains('Brega e Calypso')));
+    expect(of('TESTE JOELMA'), 'Calypso');
+    expect(of('TESTE GABY AMARANTOS'), 'Tecnobrega');
+    expect(of('TESTE REGINALDO ROSSI'), 'Brega');
+    expect(videos.length, greaterThan(1800));
+    await Db.instance.close();
+    dir.deleteSync(recursive: true);
+  });
 }

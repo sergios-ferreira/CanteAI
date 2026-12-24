@@ -55,3 +55,39 @@ jobs:
           git add .
           git commit -qm "Prints de $GITHUB_SHA"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" prints
+      # Só avisa: confere no YouTube o link de todas as músicas que vêm no app.
+      - name: Conferir o repertório inteiro
+        if: always()
+        shell: bash
+        continue-on-error: true
+        run: |
+          python - <<'EOF'
+          import collections, json, time, urllib.error, urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+
+          rows = json.load(open('assets/musicas/repertorio.json', encoding='utf-8'))
+
+          def status(row):
+              url = ('https://www.youtube.com/oembed?format=json&url='
+                     'https://www.youtube.com/watch?v=' + row[3])
+              code = 0
+              for attempt in range(4):
+                  try:
+                      with urllib.request.urlopen(url, timeout=20) as r:
+                          return r.status, row
+                  except urllib.error.HTTPError as e:
+                      code = e.code
+                      if code not in (429, 500, 502, 503):
+                          break
+                  except OSError:
+                      code = 0
+                  time.sleep(5 * (attempt + 1))
+              return code, row
+
+          with ThreadPoolExecutor(8) as pool:
+              results = list(pool.map(status, rows))
+          for code, row in results:
+              if code != 200:
+                  print('RUIM', code, '|'.join(row).encode('ascii', 'backslashreplace').decode())
+          print('RESUMO', dict(collections.Counter(code for code, _ in results)))
+          EOF
