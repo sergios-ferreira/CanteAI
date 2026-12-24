@@ -1,0 +1,395 @@
+# Lista 6: 371 músicas (Ana)
+
+Links ainda não testados.
+
+## Arrocha
+
+- PERDOA | ASAS LIVRES | https://youtu.be/qm9BmeNWoF0
+- TUDO AZUL | ASAS LIVRES | https://youtu.be/8REl6WdZRO0
+- VOA LIVRE | ASAS LIVRES | https://youtu.be/fJF8cIQl3UQ
+- APELIDO CARINHOSO | DEVINHO NOVAES | https://youtu.be/Odmj4W43HaY
+- CARÊNCIA | DEVINHO NOVAES | https://youtu.be/4qyWiL_oPsI
+- DONO DO BAR | DEVINHO NOVAES | https://youtu.be/x27eGq33hcE
+- NÃO MUDO | DEVINHO NOVAES | https://youtu.be/vA8WAwK_chI
+- NA PONTA DO PÉ | DEVINHO NOVAES | https://youtu.be/l19i0JX-Keo
+- NOVELA DAS NOVE | DEVINHO NOVAES | https://youtu.be/LTqV1jU6k7A
+- A NOSSA PRAIA É AMAR | HEITOR COSTA | https://youtu.be/2n3bux770D4
+- AQUELA NEGA | HEITOR COSTA | https://youtu.be/PInL7bKjVzk
+- NOME PROIBIDO | HEITOR COSTA | https://youtu.be/Oiu4f5n0lRE
+- VAQUEJADA É VAQUEJADA | HEITOR COSTA | https://youtu.be/iGsYoxqbNoY
+- 24 HORAS | LÉO MAGALHÃES | https://youtu.be/YY3_TMnyFEo
+- A CULPA É SUA | LÉO MAGALHÃES | https://youtu.be/Izhvty7Bo4g
+- CAMAS SEPARADAS | LÉO MAGALHÃES | https://youtu.be/9LF3kPbDwxg
+- ONDE ANDA MEU AMOR | LÉO MAGALHÃES | https://youtu.be/MKX-EAdc3k0
+- VEM FAZER AMOR COMIGO | LÉO MAGALHÃES | https://youtu.be/sSr8_MIC2rE
+- DUAS | NADSON O FERINHA | https://youtu.be/XHMSVxkJbZ4
+- OI BALDE | NADSON O FERINHA | https://youtu.be/Qik9hHBr4vc
+- PELADO | NADSON O FERINHA | https://youtu.be/gb8beqk5wXc
+- SINAL | NADSON O FERINHA | https://youtu.be/WpoilkMZyoI
+- VAGABUNDO APAIXONADO | NADSON O FERINHA | https://youtu.be/8Dv1xqIUmB8
+- 5 DA MANHÃ | NATANZINHO LIMA | https://youtu.be/P9PbAuQdkNg
+- UMA E QUINZE DA MANHÃ | NATANZINHO LIMA | https://youtu.be/wPpBVIIBXdc
+- ZUM ZUM ZUM | NATANZINHO LIMA | https://youtu.be/765skufcSqU
+- AO SABOR DO VENTO | PABLO | https://youtu.be/AcYcTHJOwHc
+- ARREPENDIDO | PABLO | https://youtu.be/RaA91gaYVIQ
+- BILU, BILU | PABLO | https://youtu.be/7unwXEvF5t4
+- BORBOLETA | PABLO | https://youtu.be/IipillI0Ez8
+- CHORA NÃO BEBÊ | PABLO | https://youtu.be/1Sjr8f2-7uM
+- E AÍ BÊ? | PABLO | https://youtu.be/nyh2u90RgPc
+- FALA A VERDADE PRA ELE | PABLO | https://youtu.be/v3uJla6f2JI
+- FUI FIEL | PABLO | https://youtu.be/Zh5S-0HUKTc
+- MEGA SENA | PABLO | https://youtu.be/Bj3filTbJ1Q
+- ME LIGA, BEIJO E TCHAU | PABLO | https://youtu.be/tcp6HyNU64E
+- PECADO DE AMOR | PABLO | https://youtu.be/mP2Xdi9Tnok
+- PENSE UM POUCO | PABLO | https://youtu.be/h5L-6EU3oTk
+- PRA NÃO CHORAR UM DIA | PABLO | https://youtu.be/McZ2Ug7CBRY
+- QUASE ME CHAMOU DE AMOR | PABLO | https://youtu.be/cf21J4DjkMA
+- TOMARA | PABLO | https://youtu.be/WKlm52RQi3c
+- TUDO OU NADA | PABLO | https://youtu.be/g58Z9smjFk8
+- VOCÊ SABE | PABLO | https://youtu.be/Rgz7EeflQH0
+- AGORA SOMOS EX | PABLO E NENHO | https://youtu.be/I35KevyYxzI
+- DEFEITO MEU | SILVANNO SALLES | https://youtu.be/59_gFLFjR1g
+- TÁ A FIM DE UM ROMANCE | SILVANNO SALLES | https://youtu.be/PEGXcgvKCd8
+- CASO PROIBIDO | TAYRONE | https://youtu.be/fE2PZrpz9wc
+- DOMÉSTICA | TAYRONE | https://youtu.be/0RBPKTooVEY
+- CARA OU COROA | THIAGO AQUINO | https://youtu.be/rEoXDbgpU4g
+- CASAMENTO CANCELADO | THIAGO AQUINO | https://youtu.be/7vdOYMcpLVM
+- DESPERTADOR | THIAGO AQUINO | https://youtu.be/BFpz6r7q1mc
+- ME BLOQUEIA VIDA | THIAGO AQUINO | https://youtu.be/NbMVdQVaevI
+- O MUNDO GIRA | THIAGO AQUINO E TOQUE DEZ | https://youtu.be/gKYytZStAvo
+- AMOR DOS OUTROS | TOQUE DEZ | https://youtu.be/XysAgXYxg3Q
+- BATERIA ACABOU | TOQUE DEZ | https://youtu.be/L537U79yIqw
+- FOI VOCÊ | TOQUE DEZ | https://youtu.be/H7jUSjoBYwE
+- MAIS DO QUE SONHEI | TOQUE DEZ | https://youtu.be/GtqACYBNNcg
+- PÁSSARO NOTURNO | TOQUE DEZ | https://youtu.be/dyF84ymd3HM
+- CAFÉ E AMOR | UNHA PINTADA | https://youtu.be/cM1LIakbTo4
+- CONDENADO | UNHA PINTADA | https://youtu.be/9YALBDQOW8U
+
+## Brega e Calypso
+
+- A CURA | BANDA CALYPSO | https://youtu.be/MZ_eOB3FvuI
+- ATAQUE DE UM LEÃO | BANDA CALYPSO | https://youtu.be/u27ldmnB7n0
+- CAVALO MANCO | BANDA CALYPSO | https://youtu.be/Wops4csM7Mc
+- DANÇANDO CALYPSO | BANDA CALYPSO | https://youtu.be/sgJ0bAmsP88
+- DISSE ADEUS | BANDA CALYPSO | https://youtu.be/x_-3KGwW8tw
+- EU TE AGRADEÇO SENHOR | BANDA CALYPSO | https://youtu.be/yhmpgeFAmRc
+- NENÊ | BANDA CALYPSO | https://youtu.be/O9FsmEEj4L8
+- PAIXÃO LETAL | BANDA CALYPSO | https://youtu.be/02fSGgKbCTY
+- PÁSSAROS NOTURNOS | BANDA CALYPSO | https://youtu.be/ag_d55wWsYc
+- A LÍNGUA DO P | COMPANHIA DO CALYPSO | https://youtu.be/Y1hpZfPtBeE
+- SE MANCOL | COMPANHIA DO CALYPSO | https://youtu.be/QXczzSE4Pd8
+- CORAÇÃO VENCEDOR | JOELMA | https://youtu.be/8A9SQpHTiTY
+- CÚMBIA DO AMOR | JOELMA | https://youtu.be/PBJ6XkkPGJw
+- BABY FALA PRA MIM | MUSA DO CALYPSO | https://youtu.be/hpN8-sVhN1g
+- A GAROTA PROIBIDA | ADELINO NASCIMENTO | https://youtu.be/ezITXjZRhNM
+- MOMENTO INFELIZ | ADELINO NASCIMENTO | https://youtu.be/MpPazX6BLiY
+- NÃO TOQUE ESSA MÚSICA | ADELINO NASCIMENTO | https://youtu.be/kKfc78MxbkI
+- TÂNIA | ADELINO NASCIMENTO | https://youtu.be/C8LRdE-OmOo
+- TRAGA ELA PASSARINHO | ADELINO NASCIMENTO | https://youtu.be/AmJKu_CqxJ0
+- A CHUVA ME LEMBROU VOCÊ | ADILSON RAMOS | https://youtu.be/VxLbV57A5wE
+- ERRO PERFEITO | ADILSON RAMOS | https://youtu.be/qlyPGUH8IP0
+- SONHAR CONTIGO | ADILSON RAMOS | https://youtu.be/MI9XkVh0iMg
+- TÃO SOMENTE UMA VEZ | ADILSON RAMOS | https://youtu.be/VIZDb8XhaxU
+- ONDE ANDARÁ VOCÊ? | ALÍPIO MARTINS | https://youtu.be/in_scAcXpmY
+- PRA MIM JÁ MORREU | ALÍPIO MARTINS | https://youtu.be/eMj0U9I6l8o
+- LUZ DO AMANHECER | BANDA AR 15 | https://youtu.be/EJdKzrfy1no
+- VOU FAZER O P | BANDA BATIDÃO | https://youtu.be/TjUKgzT6ups
+- PLANO B | BANDA BATIDÃO DO MELODY | https://youtu.be/9jzYPvdjmwI
+- SOZINHA | BANDA BATIDÃO DO MELODY | https://youtu.be/voE1rD3DhU8
+- PROCURE ME ESQUECER | BANDA LABAREDAS | https://youtu.be/HD_qjwr5vFA
+- MELHOR AMIGA | BANDA RAVELLY E BONDE DO BATIDÃO | https://youtu.be/1faAXWnae8M
+- LUZ DO MUNDO | BANDA WARILOU | https://youtu.be/qLTdQVPBt9w
+- CASA BONITA | BARTÔ GALENO | https://youtu.be/EiExzBqmsNg
+- ESTA CIDADE É UMA SELVA | BARTÔ GALENO | https://youtu.be/f5fTrUqlHuA
+- MALENA | BARTÔ GALENO | https://youtu.be/jl0rKTQvpmQ
+- NÃO DEIXE NADA PRA DEPOIS | BARTÔ GALENO | https://youtu.be/i_zeJTbbyKA
+- NOSSO AMOR JÁ MORREU | BARTÔ GALENO | https://youtu.be/AmyCmKrByNU
+- NÃO CASO COM VIÚVA | CARLOS ALEXANDRE | https://youtu.be/S96KyM26xec
+- SAI DO MEU CAMINHO | CARLOS ALEXANDRE | https://youtu.be/v4zKtitzRzA
+- SERTANEJA | CARLOS ALEXANDRE | https://youtu.be/rXmrbnn4lZk
+- VEM ME SOCORRER | CARLOS ALEXANDRE | https://youtu.be/Vw8O_rCi25E
+- AZÁFAMA | CONDE SÓ BREGA | https://youtu.be/8kXLhUHL_3k
+- NÃO DEVO NADA A NINGUÉM | CONDE SÓ BREGA | https://youtu.be/cwjOzw954u8
+- ESCANCARANDO DE VEZ | ELYMAR SANTOS | https://youtu.be/3EPOIqv1bag
+- TARAS E MANIAS | ELYMAR SANTOS | https://youtu.be/7FRJ6XM7Jpo
+- JÁ ENTENDI | EVALDO BRAGA | https://youtu.be/zfdrj5YaRPw
+- SORRIA, SORRIA | EVALDO BRAGA | https://youtu.be/I9pMlGqGqAk
+- TUDO FIZERAM PRA ME DERROTAR | EVALDO BRAGA | https://youtu.be/b0bqqy8clDk
+- A DESCONHECIDA | FERNANDO MENDES | https://youtu.be/aWcmqfo3g3k
+- CADEIRA DE RODAS | FERNANDO MENDES | https://youtu.be/quKoWBDZDPk
+- O FILHO DE DEUS | FERNANDO MENDES | https://youtu.be/8IZA7BjebH4
+- RECORDAÇÕES | FERNANDO MENDES | https://youtu.be/oEBgRFup1aI
+- VOCÊ NÃO ME ENSINOU A TE ESQUECER | FERNANDO MENDES | https://youtu.be/vL6tqjgjU2M
+- AQUELA NUVEM QUE PASSA | GILLIARD | https://youtu.be/p6pK6q3ZsIE
+- DO JEITO QUE VOCÊ DEIXOU | GILLIARD | https://youtu.be/pz4w5Cj51m8
+- NÃO DIGA NADA | GILLIARD | https://youtu.be/KsGpXBT64FY
+- NOSSO JURAMENTO | GILLIARD | https://youtu.be/gJmkV7GBqEA
+- BRIGA DE CASAL | NELSINHO RODRIGUES | https://youtu.be/oTlMEMEytuQ
+- EU VOLTAREI | NELSINHO RODRIGUES | https://youtu.be/N8ttnVHA9sQ
+- SENTIMENTOS DE AMOR | NELSINHO RODRIGUES | https://youtu.be/tj-WJnAeUyk
+- DOMINGO À TARDE | NELSON NED | https://youtu.be/24m-j0DXoMM
+- SE AS FLORES PUDESSEM FALAR | NELSON NED | https://youtu.be/5ZFZXL0PZiQ
+- A VOLTA DO BOÊMIO | NILTON CÉSAR | https://youtu.be/6rqKk_yWyf8
+- FÉRIAS NA ÍNDIA | NILTON CÉSAR | https://youtu.be/JNRub1IR5gc
+- O PROFESSOR APAIXONADO | NILTON CÉSAR | https://youtu.be/Zq40mbEX5gg
+- A ÚLTIMA CANÇÃO | PAULO SÉRGIO | https://youtu.be/IsrcxtsMHWM
+- DESILUDIDO | PAULO SÉRGIO | https://youtu.be/tCir76SNPwM
+- MEU FILHO DEUS QUE LHE PROTEJA | PAULO SÉRGIO | https://youtu.be/elEItUuIncc
+- NÃO QUERO VOCÊ | PAULO SÉRGIO | https://youtu.be/0h8RqDicUkY
+- NO DIA EM QUE PARTI | PAULO SÉRGIO | https://youtu.be/z6D_O9DR0oA
+- AMOR CALADO | TECNO SHOW | https://youtu.be/db9fDWoS4yM
+- AO PÔR DO SOL | TEDDY MAX | https://youtu.be/K2C6qVG3BnA
+- COMO VOCÊ MUDOU PRA MIM | WALDICK SORIANO | https://youtu.be/O2wNjxLFe9w
+- O MOÇO POBRE | WALDICK SORIANO | https://youtu.be/68Rd4XIlW-U
+- PERFUME DE GARDÊNIA | WALDICK SORIANO | https://youtu.be/YrKzl-WEufU
+- TORTURAS DE AMOR | WALDICK SORIANO | https://youtu.be/SkxlPo9D0QY
+- CONQUISTA | WANDERLEY ANDRADE | https://youtu.be/S3S4DsexBT0
+- AMIGOS DE BAR | ZEZO | https://youtu.be/7dgQzDgeOHA
+- EU TE AMO FORTALEZA | ZEZO | https://youtu.be/b8vzf4NKC2E
+- INDIFERENÇA | ZEZO | https://youtu.be/Z35OINWCEgw
+- MEU VÍCIO É VOCÊ | ZEZO | https://youtu.be/IK9Dgl2xvro
+- SEMPRE SERÁ | ZEZO | https://youtu.be/vNcVtnOPRYU
+
+## Disney
+
+- A BELA E A FERA | A BELA E A FERA | https://youtu.be/k-XK_Lt0VBw
+- NINGUÉM ME CALA | ALADDIN | https://youtu.be/7DCF7MDnhFM
+- UM MUNDO IDEAL | ALADDIN | https://youtu.be/WMNdTJJ410s
+- AQUI NO MAR | A PEQUENA SEREIA | https://youtu.be/t8ac0yu9DVI
+- AMIGOS DO OUTRO LADO | A PRINCESA E O SAPO | https://youtu.be/0ZwF37Xzn9c
+- CAVANDO MAIS FUNDO | A PRINCESA E O SAPO | https://youtu.be/tCWFnn1Va94
+- QUASE LÁ | A PRINCESA E O SAPO | https://youtu.be/ZUsIjXLt7eM
+- UM DIA | BRANCA DE NEVE E OS SETE ANÕES | https://youtu.be/HzO8J1Yv3m4
+- BIBBIDI-BOBBIDI-BOO | CINDERELA | https://youtu.be/wfMmsJ_wYEg
+- CANTA ROUXINOL | CINDERELA | https://youtu.be/9-49pZ8yNsk
+- ENTÃO, ISTO É O AMOR | CINDERELA | https://youtu.be/4p_mOeijZh0
+- UM SONHO É UM DESEJO | CINDERELA | https://youtu.be/kUnTCU2rn8M
+- TÃO PERTO | ENCANTADA | https://youtu.be/FgdujehdaJc
+- A FAMÍLIA MADRIGAL | ENCANTO | https://youtu.be/XTM2EsGaG5A
+- ESTOU NERVOSA | ENCANTO | https://youtu.be/QwkieBMcPAs
+- NÃO FALAMOS DO BRUNO | ENCANTO | https://youtu.be/H7Z9WyarLzQ
+- SÓ UM MILAGRE PODE ME AJUDAR | ENCANTO | https://youtu.be/GpRoPsIm8jc
+- VEJO ENFIM A LUZ BRILHAR | ENROLADOS | https://youtu.be/F9tMON6duYo
+- LIVRE ESTOU | FROZEN | https://youtu.be/6WQN0ofGnq0
+- POR UMA VEZ NA ETERNIDADE | FROZEN | https://youtu.be/WO5vPktYoUs
+- VOCÊ QUER BRINCAR NA NEVE? | FROZEN | https://youtu.be/bOQNSPpo9BQ
+- INTO THE UNKNOWN | FROZEN 2 | https://youtu.be/fZHHfJuGU-E
+- LOST IN THE WOODS | FROZEN 2 | https://youtu.be/C_JjU5QGQQs
+- MINHA INTUIÇÃO | FROZEN 2 | https://youtu.be/NU7FY1-3saw
+- SOME THINGS NEVER CHANGE | FROZEN 2 | https://youtu.be/mnD7nbTjZ6U
+- THE NEXT RIGHT THING | FROZEN 2 | https://youtu.be/Qm1sD8Y4954
+- WHEN I AM OLDER | FROZEN 2 | https://youtu.be/-yukAvBxOrQ
+- GO THE DISTANCE | HÉRCULES | https://youtu.be/ooxApvBrKec
+- START OF SOMETHING NEW | HIGH SCHOOL MUSICAL | https://youtu.be/nXi7_TGXGJI
+- WE'RE ALL IN THIS TOGETHER | HIGH SCHOOL MUSICAL | https://youtu.be/7e4_2Fi-HqU
+- DE NADA | MOANA | https://youtu.be/bR5qLZM553o
+- SABER QUEM SOU | MOANA | https://youtu.be/-CMkAiiokn4
+- CICLO SEM FIM | O REI LEÃO | https://youtu.be/TerhLLTdsTw
+- HAKUNA MATATA | O REI LEÃO | https://youtu.be/_re16ocMNqE
+- COLORS OF THE WIND | POCAHONTAS | https://youtu.be/FJfXM2Ru8bA
+- JUST AROUND THE RIVERBEND | POCAHONTAS | https://youtu.be/ZynJcACIHqE
+- COMO UM GRANDE HOMEM DEVE SER | TARZAN | https://youtu.be/4aXykkJt_-s
+- SON OF MAN | TARZAN | https://youtu.be/t2OpNWPkvgY
+- YOU'VE GOT A FRIEND IN ME | TOY STORY | https://youtu.be/Mk4itn6m6IE
+- LEMBRE DE MIM | VIVA – A VIDA É UMA FESTA | https://youtu.be/FGI_3l_9uuM
+- UN POCO LOCO | VIVA – A VIDA É UMA FESTA | https://youtu.be/MI3rz8p_mL4
+- I'M A STAR | WISH | https://youtu.be/wHcOjfBJjFo
+- THIS WISH | WISH | https://youtu.be/3egiSZp_5kc
+
+## Duetos
+
+- SAY SOMETHING | A GREAT BIG WORLD E CHRISTINA AGUILERA | https://youtu.be/wdztyCXdtAI
+- A WHOLE NEW WORLD | ALADDIN | https://youtu.be/CgHNvCUSSvg
+- VESTIDO ESTAMPADO | ANA CAROLINA E SEU JORGE | https://youtu.be/6pMK3VJWAsY
+- BEAUTY AND THE BEAST | ARIANA GRANDE E JOHN LEGEND | https://youtu.be/RH43YE20y-0
+- I FINALLY FOUND SOMEONE | BARBRA STREISAND E BRYAN ADAMS | https://youtu.be/ANiOFtd5yzE
+- (I'VE HAD) THE TIME OF MY LIFE | BILL MEDLEY E JENNIFER WARNES | https://youtu.be/HbbWhwVJFiA
+- THE PRAYER | CÉLINE DION E ANDREA BOCELLI | https://youtu.be/Q2z589DMUEo
+- DON'T GO BREAKING MY HEART | ELTON JOHN E KIKI DEE | https://youtu.be/TybW-kqwgEc
+- SOMEBODY THAT I USED TO KNOW | GOTYE E KIMBRA | https://youtu.be/BmgzY2R2NBc
+- BACK AT ONE | IVETE SANGALO E BRIAN MCKNIGHT | https://youtu.be/6uLWj_KYxWc
+- MACETANDO | IVETE SANGALO E LUDMILLA | https://youtu.be/a2Aoy-__9e0
+- MUITO OBRIGADO AXÉ | IVETE SANGALO E MARIA BETHÂNIA | https://youtu.be/472YKB_n1fs
+- BROKEN STRINGS | JAMES MORRISON E NELLY FURTADO | https://youtu.be/lMEPCyjWLfk
+- LUCKY | JASON MRAZ E COLBIE CAILLAT | https://youtu.be/4U6eRjNvCA4
+- SUMMER NIGHTS | JOHN TRAVOLTA E OLIVIA NEWTON-JOHN | https://youtu.be/2KzUGWJ9J2A
+- ISLANDS IN THE STREAM | KENNY ROGERS E DOLLY PARTON | https://youtu.be/306fj13ywKE
+- PICTURE | KID ROCK E SHERYL CROW | https://youtu.be/CPO-Y0nvkYI
+- LOVE IS AN OPEN DOOR | KRISTEN BELL E SANTINO FONTANA | https://youtu.be/oRcL-oGoKDk
+- QUANDO DEUS CRIOU VOCÊ | LEONARDO GONÇALVES E TATIANA COSTA | https://youtu.be/_ZBvnAMtz60
+- ENDLESS LOVE | LIONEL RICHIE E DIANA ROSS | https://youtu.be/4O65zYiyX2w
+- CASA DA MÃE JOANA | MARÍLIA MENDONÇA, HENRIQUE E JULIANO | https://youtu.be/sdQBVzkXzcg
+- FLOR E O BEIJA-FLOR | MARÍLIA MENDONÇA, HENRIQUE E JULIANO | https://youtu.be/SZ_ogaJanME
+- IMPASSE | MARÍLIA MENDONÇA, HENRIQUE E JULIANO | https://youtu.be/sS1LFz-7EQ8
+- AO VIVO E A CORES | MATHEUS E KAUAN, ANITTA | https://youtu.be/n_F_mAIpmv4
+- CABELO DE ANJO | MELIM E LULU SANTOS | https://youtu.be/dIeFeHzxAjs
+- JUST GIVE ME A REASON | P!NK E NATE RUESS | https://youtu.be/Nui34VflqcA
+- UNDER PRESSURE | QUEEN E DAVID BOWIE | https://youtu.be/ePHmIlVakR0
+- DE JANEIRO A JANEIRO | ROBERTA CAMPOS E NANDO REIS | https://youtu.be/sWVBgr3UK_4
+- CHEGASTE | ROBERTO CARLOS E JENNIFER LOPEZ | https://youtu.be/dDjaPUdswOU
+- EU ACHO QUE PIREI | SANDY E JUNIOR | https://youtu.be/vIj2hORLNdQ
+- SUPER-HERÓI (NÃO É FÁCIL) | SANDY E JUNIOR | https://youtu.be/NWV6LajJCAI
+- ME ESPERA | SANDY E TIAGO IORC | https://youtu.be/EBCTmna49nc
+- UNTIL I FOUND YOU | STEPHEN SANCHEZ E EM BEIHOLD | https://youtu.be/wm668alY3Yc
+- WHEN YOU TELL ME THAT YOU LOVE ME | WESTLIFE E DIANA ROSS | https://youtu.be/VuefzDTESaY
+- REWRITE THE STARS | ZAC EFRON E ZENDAYA | https://youtu.be/dNIu2bxbhI4
+- TRAIDOR | ZÉ VAQUEIRO E PAULA FERNANDES | https://youtu.be/KnbPNIKZKck
+
+## Gospel
+
+- GRANDE É O SENHOR | ADHEMAR DE CAMPOS | https://youtu.be/Bj3TpMfeZfk
+- NOSSO GENERAL | ADHEMAR DE CAMPOS | https://youtu.be/VGuLzzKI5uE
+- DEUS PROVERÁ | AURELINA DOURADO | https://youtu.be/QWY5cNwAS-w
+- AUTISTA | CRISTINA MEL | https://youtu.be/-AHjuSDokpg
+- MARCAS DA BATALHA | DANIEL E SAMUEL | https://youtu.be/avElIN4MuCc
+- NÃO ABANDONE A SUA CRUZ | DANIEL E SAMUEL | https://youtu.be/Qsl0gntEuvE
+- SAUDADE DE TEREZA | DANIEL E SAMUEL | https://youtu.be/2DL68N57Mas
+- VOCÊ É ESPECIAL | DANIEL E SAMUEL | https://youtu.be/Cr7FuAbmtC8
+- LINDA FLOR | ELAINE MARTINS | https://youtu.be/7uymQS2U5Us
+- AONDE ESTÁ DEUS | ELI SOARES | https://youtu.be/G2e1KEOjV0g
+- DEUS NÃO É CULPADO | ELI SOARES | https://youtu.be/Vkcnesjefb0
+- SE EU CAIR | ELI SOARES | https://youtu.be/pfeSEHGvxvw
+- CHUVA DE PODER | EYSHILA | https://youtu.be/OIb_4BCiSSU
+- EXEMPLO DE MULHER | EYSHILA | https://youtu.be/n0eKVKUc1Rk
+- FIEL A MIM | EYSHILA | https://youtu.be/myz7V_ScicM
+- NADA PODE CALAR UM ADORADOR | EYSHILA | https://youtu.be/NtVMpOzpdqg
+- TU ÉS BOM (EM TODO O TEMPO) | EYSHILA | https://youtu.be/8vCgDYmsRZU
+- APENAS UM TOQUE | FERNANDA BRUM | https://youtu.be/csoIKniBb9Y
+- ESPÍRITO SANTO | FERNANDA BRUM | https://youtu.be/A9_DDJ2LbYE
+- O QUE SUA GLÓRIA FEZ COMIGO | FERNANDA BRUM | https://youtu.be/pQtzY-vWUFo
+- ROMANOS 8:26 | FERNANDA BRUM | https://youtu.be/MV6FLuyxLY0
+- PRA SEMPRE | FERNANDINHO | https://youtu.be/3Jw-V1t-Y0s
+- THE BLESSING | GABRIEL GUEDES E JULIA VITÓRIA | https://youtu.be/F6Ry7JIPAJA
+- ADEUS LODEBAR | GERSON RUFINO | https://youtu.be/orqi_Etw8aI
+- DIA DE SOL | GERSON RUFINO | https://youtu.be/RXECCMHtfts
+- TEM GENTE QUE CHORA | GERSON RUFINO | https://youtu.be/43pyYe90-DQ
+- VAI PASSAR | GERSON RUFINO | https://youtu.be/srlSXVsETSU
+- HEY, PAI | ISADORA POMPEO E MARCELA TAÍS | https://youtu.be/BWUv42u-d6c
+- BONDADE DE DEUS | ISAÍAS SAAD | https://youtu.be/RSRvLu6qTJE
+- OUSADO AMOR | ISAÍAS SAAD | https://youtu.be/X46XhQ8o0vQ
+- EU NÃO DESISTO | JESSÉ AGUIAR | https://youtu.be/uMnlDZpxD6g
+- LINDO MOMENTO | JULLIANY SOUZA | https://youtu.be/ARXx2lakD80
+- QUEM É ESSE? | JULLIANY SOUZA | https://youtu.be/9Omvsb56xIY
+- A CASA É SUA | JULLIANY SOUZA E LÉO BRANDÃO | https://youtu.be/f3Altq-5myg
+- ERA A MÃO DE DEUS | KAILANE FRAUCHES | https://youtu.be/mcjRF_jr4w4
+- EU VOU FAZER | KAILANE FRAUCHES | https://youtu.be/5i_fVXnVO-w
+- ABA | KEMUEL | https://youtu.be/Su0MX_GlWn0
+- ALGO NOVO | KEMUEL | https://youtu.be/bIrInkWm2NY
+- ME LEMBRO | KEMUEL | https://youtu.be/63-UN5itgGo
+- O TEU AMOR | KEMUEL | https://youtu.be/BDf0GAW4Xtg
+- DEUS CUIDA DE MIM | KLEBER LUCAS | https://youtu.be/01Q8ug7IdcI
+- VOU DEIXAR NA CRUZ | KLEBER LUCAS | https://youtu.be/BOw0aSSoe8c
+- VOU SEGUIR COM FÉ | KLEBER LUCAS | https://youtu.be/hFFnJhuhltw
+- DEUS E EU | LEANDRO BORGES | https://youtu.be/MRJidN40apk
+- UM REFRÃO PRA SUA ALMA | LEANDRO BORGES E SANDRINHA | https://youtu.be/hG_b-olsWqY
+- GETSÊMANI | LEONARDO GONÇALVES | https://youtu.be/kpOwo4akbbs
+- DESERTO | MARIA MARÇAL | https://youtu.be/J1wMph2iJBo
+- INFINITO | MARIA MARÇAL | https://youtu.be/s8BcAWGpqFE
+- AQUIETA MINH'ALMA | MINISTÉRIO ZOE | https://youtu.be/63OYT-jIguQ
+- HERÓIS DOS HERÓIS | NOVO SOM | https://youtu.be/aTFbIPnMoa8
+- INFINITAMENTE | NOVO SOM | https://youtu.be/mfp0yreNPZE
+- MEU SONHO | NOVO SOM | https://youtu.be/kjevNZdl_Zk
+- NO MEU CORAÇÃO | NOVO SOM | https://youtu.be/7q4CVtCGWzE
+- PRA VOCÊ | NOVO SOM | https://youtu.be/qaTGqA_8mO8
+- QUANDO VOCÊ SOME ASSIM | NOVO SOM | https://youtu.be/XyunSr_rE78
+- NINGUÉM EXPLICA DEUS | PRETO NO BRANCO | https://youtu.be/6rmb0ukJf_w
+- TÁ CHORANDO POR QUÊ? | PRETO NO BRANCO | https://youtu.be/Ol70hPV8aQc
+- 1000 GRAUS | RENASCER PRAISE | https://youtu.be/H6nLcTf0GfY
+- LEVE E MOMENTÂNEA | RENASCER PRAISE | https://youtu.be/lqtn9ORFsV4
+- ACREDITA | ROSE NASCIMENTO | https://youtu.be/rAqNy0Og37w
+- AO ESTRUGIR A TROMBETA | ROSE NASCIMENTO | https://youtu.be/F6Yw_-zcHd0
+- PORTÕES CELESTIAIS | ROSE NASCIMENTO | https://youtu.be/Enh9RtdjppY
+- SEGUIREI | ROSE NASCIMENTO | https://youtu.be/GPUuweVpypo
+- SOM DO CLARIM | ROSE NASCIMENTO | https://youtu.be/G-Pz9Zq7TyY
+- MARCAS DA DOR | SAMUEL MARIANO | https://youtu.be/59ZOJVFJbXE
+- REATANDO A AMIZADE | SAMUEL MARIANO | https://youtu.be/v-Qise8idss
+- O ROSTO DE CRISTO | SARAH FARIAS | https://youtu.be/6dtVruTKY50
+- SE EU NÃO TE OUVIR | SARAH FARIAS | https://youtu.be/ImITRD4RXUE
+- O PODER DA ORAÇÃO | SARAH FARIAS E KAILANE FRAUCHES | https://youtu.be/wmf7G6ff6bI
+- ACIMA DAS ESTRELAS | SHIRLEY CARVALHAES | https://youtu.be/9kkaW5Ks1ck
+- DITOSA CIDADE | SHIRLEY CARVALHAES | https://youtu.be/02maR1ra4uk
+- ESTE DEUS É DEMAIS | SHIRLEY CARVALHAES | https://youtu.be/exefbJ-w1pw
+- ESTOU CONTIGO | SHIRLEY CARVALHAES | https://youtu.be/C3gSlgzBGY4
+- QUEM FICOU FICOU | SHIRLEY CARVALHAES | https://youtu.be/D_pAgXouuuQ
+- EXISTE VIDA AÍ | SUED SILVA, PEDRO HENRIQUE E JESSÉ AGUIAR | https://youtu.be/alA4ZNh9BDs
+- ARDE OUTRA VEZ | THALLES ROBERTO | https://youtu.be/RS6rOJi4ItY
+- CASA DO PAI | THALLES ROBERTO | https://youtu.be/7wCcEL3HOUk
+- DEUS DA MINHA VIDA | THALLES ROBERTO | https://youtu.be/XJpbyYsnmR0
+- DEUS DE PROMESSAS | TOQUE NO ALTAR | https://youtu.be/bJE1K1T6VpY
+- DEUS DO IMPOSSÍVEL | TOQUE NO ALTAR | https://youtu.be/YkHK7ZEWr2k
+- A VINHA | VANILDA BORDIERI | https://youtu.be/avuOcl833JI
+- NÃO SEREI CAPAZ | VANILDA BORDIERI | https://youtu.be/_ZVE-IDPFRA
+- QUASE MEIA-NOITE | VANILDA BORDIERI | https://youtu.be/W5TYlQHlcpA
+- SEM PALAVRAS | VANILDA BORDIERI | https://youtu.be/XE8u-4WcupE
+- LIVRAMENTO | VITÓRIA SOUZA | https://youtu.be/LCtfRTq-Rdo
+- ALÉM DO RIO AZUL | VOZ DA VERDADE | https://youtu.be/TeotjtLoqAs
+- O ESCUDO | VOZ DA VERDADE | https://youtu.be/T9xwvREUMXc
+- PROJETO NO DESERTO | VOZ DA VERDADE | https://youtu.be/RmyUcE3YYEw
+- SOU UM MILAGRE | VOZ DA VERDADE | https://youtu.be/oneJUGxML14
+
+## Música Espírita
+
+- CANÇÃO DA ALEGRIA CRISTÃ | SEU PALCO ESPÍRITA | https://youtu.be/f4YiKUzrz7I
+- CATIVAR | SEU PALCO ESPÍRITA | https://youtu.be/LrkYZZZOrPQ
+- EMBALAR | SEU PALCO ESPÍRITA | https://youtu.be/q41xmeA02uc
+
+## Sertanejo Sofrência
+
+- FRONTEIRA | ANA CASTELA E GUSTAVO MIOTO | https://youtu.be/PoeB1pcjvAw
+- QUASE | CLEBER E CAUAN | https://youtu.be/sTXvEDs6Yk0
+- TUBARÕES | DIEGO E VICTOR HUGO | https://youtu.be/I0KmVUztmGY
+- A MALA É FALSA | FELIPE ARAÚJO | https://youtu.be/GD5M7aN7foM
+- ESPAÇOSA DEMAIS | FELIPE ARAÚJO | https://youtu.be/lOBlKw09nz8
+- INVENTA ALGUM SENTIMENTO | FELIPE ARAÚJO | https://youtu.be/NEbpZCQq6kg
+- TE AMAR É MEU TALENTO | FRED E FABRÍCIO | https://youtu.be/WgujSP3pdes
+- PODER DE MENTIR | FRED E FABRÍCIO, TRAIA VÉIA | https://youtu.be/-_asgfQsK9A
+- CLIENTE PREFERENCIAL | GEORGE HENRIQUE E RODRIGO | https://youtu.be/qdVJfeHrjns
+- VAI LÁ EM CASA HOJE | GEORGE HENRIQUE E RODRIGO, MARÍLIA MENDONÇA | https://youtu.be/aynd--K1Vok
+- HAJA COLÍRIO | GUILHERME E BENUTO, HUGO E GUILHERME | https://youtu.be/lchxkUvVSEE
+- EU DUVIDO | GUILHERME E BENUTO, PANDA | https://youtu.be/GIct5cFj7Fs
+- MANDA UM OI | GUILHERME E BENUTO, SIMONE MENDES | https://youtu.be/EjTmafNh1ok
+- VOLTANDO PRA MIM | GUSTAVO MIOTO | https://youtu.be/Ny6tONdRVgQ
+- CEP NOVO | GUSTTAVO LIMA E MURILO HUFF | https://youtu.be/JL3MnH4oPEo
+- MAL FEITO | HUGO E GUILHERME, MARÍLIA MENDONÇA | https://youtu.be/ZSfHqoFRkfA
+- DIA 1 | HUGO HENRIQUE E MURILO HUFF | https://youtu.be/vFh0jAiosxs
+- ESTRELA | HUGO PENA E GABRIEL | https://youtu.be/aLQe9a-BYe0
+- FORA DO EIXO | HUGO PENA E GABRIEL | https://youtu.be/fU5MN2N_l-0
+- FIM DE NOITE | HUMBERTO E RONALDO | https://youtu.be/ewKS3bgy-7M
+- FALANDO SÉRIO | JOÃO BOSCO E VINÍCIUS | https://youtu.be/bu4769fTZOU
+- PODE SUMIR | LUÍZA E MAURÍLIO | https://youtu.be/65qpuQjdex4
+- DAQUI PRA SEMPRE | MANU BAHTIDÃO E SIMONE MENDES | https://youtu.be/YyVkyvURHYc
+- TORRE EIFFEL | MANU BAHTIDÃO, GUILHERME E BENUTO | https://youtu.be/5boRyeVdyIs
+- EU ERA | MARCOS E BELUTTI | https://youtu.be/vk-au0TmuqY
+- MENTIROSA | MARCOS E BELUTTI | https://youtu.be/D3TNqLmJaj4
+- AMANTE NÃO TEM LAR | MARÍLIA MENDONÇA | https://youtu.be/_ggMLqJU5QE
+- AUSÊNCIA | MARÍLIA MENDONÇA | https://youtu.be/WoEjg9CDKEc
+- BEBI LIGUEI | MARÍLIA MENDONÇA | https://youtu.be/6Aph1VsQLPU
+- BEM PIOR QUE EU | MARÍLIA MENDONÇA | https://youtu.be/JdLz5Sxbd3U
+- COMO FAZ COM ELA | MARÍLIA MENDONÇA | https://youtu.be/4rH9fJvTN4k
+- ESSAS NOSSAS BRIGAS | MARÍLIA MENDONÇA | https://youtu.be/ZHerhcfC_MQ
+- ESTRANHO | MARÍLIA MENDONÇA | https://youtu.be/pE9-l63Jpfw
+- ESTRELINHA | MARÍLIA MENDONÇA | https://youtu.be/FUY6wM1_KJA
+- EU SEI DE COR | MARÍLIA MENDONÇA | https://youtu.be/RvV0JbFSOvw
+- FOLGADO | MARÍLIA MENDONÇA | https://youtu.be/xU9J4LEz1FY
+- ME AME MAIS | MARÍLIA MENDONÇA | https://youtu.be/5MJl2zkP8RE
+- NÃO SEI O QUE LÁ | MARÍLIA MENDONÇA | https://youtu.be/746R39X0TYQ
+- O QUE É AMOR PRA VOCÊ | MARÍLIA MENDONÇA | https://youtu.be/UXqcmWjMKr0
+- O QUE FALTA EM VOCÊ SOU EU | MARÍLIA MENDONÇA | https://youtu.be/-lzeDj0t7L8
+- PERTO DE VOCÊ | MARÍLIA MENDONÇA | https://youtu.be/hneLp3RRmIc
+- SEM SAL | MARÍLIA MENDONÇA | https://youtu.be/Zz7v-0BuigA
+- SENTIMENTO LOUCO | MARÍLIA MENDONÇA | https://youtu.be/S_saChYem_Q
+- TROCA DE CALÇADA | MARÍLIA MENDONÇA | https://youtu.be/hv_lYDqSDco
+- PRESEPADA | MARÍLIA MENDONÇA, MAIARA E MARAISA | https://youtu.be/FrIeLzTAWvg
+- CELULAR 2 | MARÍLIA TAVARES | https://youtu.be/7iPzdoM2-lw
+- DESENCONTRO DE MENSAGEM | MARÍLIA TAVARES | https://youtu.be/kXaeyFuz3gA
+- ANESTESIADO | MURILO HUFF | https://youtu.be/i3JeIykeugU
+- DOIS ENGANADOS | MURILO HUFF E MARÍLIA MENDONÇA | https://youtu.be/MFmgkM-69N8
+- DESEJANDO EU | MURILO HUFF, HENRIQUE E JULIANO | https://youtu.be/AHkOnUjvS4k
+- PALHAÇA | NAIARA AZEVEDO E ANA CASTELA | https://youtu.be/hSy9GmI8M00
+- MANDA ÁUDIO | NAIARA AZEVEDO E DILSINHO | https://youtu.be/_5kUQu3L_Bw
+- LEGÍTIMA DEFESA | SIMONE E SIMARIA | https://youtu.be/7enP3-nWMd4
+- REGIME FECHADO | SIMONE E SIMARIA | https://youtu.be/_LhOhppRDh8
+- UM EM UM MILHÃO | SIMONE E SIMARIA | https://youtu.be/NjgvHCk-1zk
+- DIREITOS IGUAIS | SIMONE MENDES | https://youtu.be/WVyBldXsO4c
+- INTUIÇÃO | YASMIN SANTOS | https://youtu.be/CUKlEtMJyxM
+- SOLTEIRA DE CORPO | YASMIN SANTOS, MAIARA E MARAISA | https://youtu.be/dirJMBRUu_8

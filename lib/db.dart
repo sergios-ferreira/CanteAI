@@ -29,7 +29,7 @@ class Db {
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 10,
+        version: 11,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
@@ -51,8 +51,8 @@ class Db {
             await db.update('videos', {'youtube_id': 'pcupYEPKs8c'},
                 where: "youtube_id IN ('920HGv3vVjM', 'lKxLxfyBhGE')");
           }
-          if (from < 9 && repertoire != null) await _addRepertoire(db, repertoire);
           if (from < 10) await _addBroken(db);
+          if (from < 11 && repertoire != null) await _addRepertoire(db, repertoire);
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
