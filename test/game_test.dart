@@ -117,6 +117,13 @@ void main() {
     expect(await db.songRanking(bia), hasLength(1));
   });
 
+  test('Rock Nacional já vem com dez músicas', () async {
+    final db = Db.instance;
+    final rock = (await db.categories()).singleWhere((c) => c['name'] == 'Rock Nacional');
+    final songs = (await db.videos()).where((v) => v['category_id'] == rock['id']);
+    expect(songs, hasLength(10));
+  });
+
   test('busca ignora acentos e maiúsculas', () {
     expect(matchesQuery('EVIDENCIAS', ['Evidências', 'Chitãozinho']), isTrue);
     expect(matchesQuery('xororo', ['Evidências', 'Xororó']), isTrue);

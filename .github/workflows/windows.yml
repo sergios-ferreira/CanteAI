@@ -26,6 +26,15 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+      # Só avisa: mostra se algum link que vem no app saiu do ar ou bloqueia incorporação.
+      - name: Conferir links das músicas
+        shell: bash
+        continue-on-error: true
+        run: |
+          grep -oE "id: '[A-Za-z0-9_-]{11}'" lib/seed_songs.dart | cut -d"'" -f2 | while read id; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=$id")
+            echo "LINK $id $code"
+          done
       - run: flutter build windows --release
       - uses: actions/upload-artifact@v4
         with:
