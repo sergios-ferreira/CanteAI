@@ -149,12 +149,12 @@ class _RoundSummaryScreenState extends State<RoundSummaryScreen> {
   }
 
   /// Palco com a marca e um microfone no canto.
-  Widget _background() => const Stack(
+  Widget _background() => Stack(
         fit: StackFit.expand,
         children: [
-          StageArt(seed: 1, mic: false),
-          ColoredBox(color: Color(0x660B0910)),
-          Positioned(
+          const StageArt(seed: 1, mic: false),
+          const ColoredBox(color: Color(0x660B0910)),
+          const Positioned(
             right: -40,
             bottom: -40,
             child: Icon(Icons.mic_external_on, size: 380, color: Color(0x22FFFFFF)),
