@@ -117,7 +117,7 @@ void main() {
     await shot('15-placar-cheio');
     await tester.tap(find.text('Voltar'));
     await settle();
-    await tester.tap(find.text('Lista de músicas'));
+    await tester.tap(find.text('QR Code Músicas'));
     await shot('16-qrcode');
     await tester.tap(find.text('Placar'));
     await settle();

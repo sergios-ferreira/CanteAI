@@ -18,7 +18,7 @@ class SongListScreen extends StatelessWidget {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  const Text('Lista de músicas no celular',
+                  const Text('QR Code das músicas',
                       style: TextStyle(
                           fontFamily: displayFont, fontSize: 48, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),

@@ -179,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _navItem('Início', _goHome, selected: _tab == 0),
             _navItem('Fila', () => _show(1), selected: _tab == 1),
             _navItem('Placar', () => _show(2), selected: _tab == 2),
-            _navItem('Lista de músicas', () => _show(4), selected: _tab == 4),
+            _navItem('QR Code Músicas', () => _show(4), selected: _tab == 4),
             const Spacer(),
             IconButton(tooltip: 'Buscar', icon: const Icon(Icons.search), onPressed: _search),
             const SizedBox(width: 8),
