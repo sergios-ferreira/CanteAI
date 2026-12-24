@@ -96,6 +96,11 @@ void main() {
     await mouse.removePointer();
     await settle();
 
+    await tester.tap(find.text('Ver todas').first);
+    await shot('17-categoria');
+    await tester.pageBack();
+    await settle();
+
     // Busca: adiciona na fila sem sair da tela.
     await tester.tap(find.byIcon(Icons.search).first);
     await settle();

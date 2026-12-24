@@ -132,6 +132,12 @@ class _HomeScreenState extends State<HomeScreen> {
     if (video != null && mounted) _select(video);
   }
 
+  Future<void> _openCategory(DbRow category) async {
+    final video = await pickSong(context,
+        title: category['name'] as String, categoryId: category['id'], queue: commonQueue);
+    if (video != null && mounted) _select(video);
+  }
+
   Widget _navItem(String label, VoidCallback onTap, {bool selected = false}) => TextButton(
         onPressed: onTap,
         style: TextButton.styleFrom(
@@ -217,10 +223,24 @@ class _HomeScreenState extends State<HomeScreen> {
                     VideoRow(
                         title: c['name'] as String,
                         videos: _videos.where((v) => v['category_id'] == c['id']).toList(),
-                        onTap: _select),
+                        onTap: _select,
+                        onSeeAll: () => _openCategory(c)),
               ],
             ),
-            Positioned(top: 0, left: 0, right: 22, child: _topBar()),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 22,
+              child: ListenableBuilder(
+                listenable: _scroll,
+                builder: (context, _) => ColoredBox(
+                  color: _tab == 0 && _scroll.hasClients && _scroll.offset > 120
+                      ? const Color(0xF70B0910)
+                      : Colors.transparent,
+                  child: _topBar(),
+                ),
+              ),
+            ),
           ],
         ),
       ),

@@ -30,18 +30,26 @@ final commonQueue = QueueTarget(
 /// Com [queue], cada resultado ganha o botão de fila. Com [keepOpen], clicar na
 /// música também adiciona e a busca só fecha no botão de voltar.
 Future<DbRow?> pickSong(BuildContext context,
-        {String title = 'Buscar música', QueueTarget? queue, bool keepOpen = false}) =>
+        {String title = 'Buscar música',
+        QueueTarget? queue,
+        bool keepOpen = false,
+        Object? categoryId}) =>
     Navigator.push<DbRow>(
         context,
         MaterialPageRoute(
-            builder: (_) => PickerScreen(title: title, queue: queue, keepOpen: keepOpen)));
+            builder: (_) => PickerScreen(
+                title: title, queue: queue, keepOpen: keepOpen, categoryId: categoryId)));
 
 class PickerScreen extends StatefulWidget {
-  const PickerScreen({super.key, required this.title, this.queue, this.keepOpen = false});
+  const PickerScreen(
+      {super.key, required this.title, this.queue, this.keepOpen = false, this.categoryId});
 
   final String title;
   final QueueTarget? queue;
   final bool keepOpen;
+
+  /// Mostra só as músicas desta categoria.
+  final Object? categoryId;
 
   @override
   State<PickerScreen> createState() => _PickerScreenState();
@@ -108,6 +116,7 @@ class _PickerScreenState extends State<PickerScreen> {
   @override
   Widget build(BuildContext context) {
     final found = _videos
+        .where((v) => widget.categoryId == null || v['category_id'] == widget.categoryId)
         .where((v) => matchesQuery(_query, [
               v['title'] as String,
               v['artist'] as String,
@@ -133,8 +142,11 @@ class _PickerScreenState extends State<PickerScreen> {
             child: TextField(
               autofocus: true,
               style: const TextStyle(fontSize: 22),
-              decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search), hintText: 'Música, artista ou categoria'),
+              decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  hintText: widget.categoryId == null
+                      ? 'Música, artista ou categoria'
+                      : 'Buscar em ${widget.title}'),
               onChanged: (v) => setState(() => _query = v),
             ),
           ),

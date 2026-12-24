@@ -96,11 +96,19 @@ class _VideoCardState extends State<VideoCard> {
 /// Fileira de pôsteres com título. Com o mouse em cima, aparecem as setas;
 /// também dá para arrastar.
 class VideoRow extends StatefulWidget {
-  const VideoRow({super.key, required this.title, required this.videos, required this.onTap});
+  const VideoRow(
+      {super.key,
+      required this.title,
+      required this.videos,
+      required this.onTap,
+      this.onSeeAll});
 
   final String title;
   final List<DbRow> videos;
   final ValueChanged<DbRow> onTap;
+
+  /// Clique no nome da fileira: abre a lista completa.
+  final VoidCallback? onSeeAll;
 
   @override
   State<VideoRow> createState() => _VideoRowState();
@@ -164,9 +172,25 @@ class _VideoRowState extends State<VideoRow> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(48, 12, 48, 0),
-            child: Text(widget.title,
-                style: const TextStyle(
-                    fontFamily: displayFont, fontSize: 24, fontWeight: FontWeight.w800)),
+            child: InkWell(
+              onTap: widget.onSeeAll,
+              borderRadius: BorderRadius.circular(8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(widget.title,
+                      style: const TextStyle(
+                          fontFamily: displayFont, fontSize: 24, fontWeight: FontWeight.w800)),
+                  if (widget.onSeeAll != null) ...[
+                    const SizedBox(width: 16),
+                    const Text('Ver todas',
+                        style: TextStyle(
+                            color: AppColors.cyan, fontSize: 16, fontWeight: FontWeight.w800)),
+                    const Icon(Icons.chevron_right, color: AppColors.cyan),
+                  ],
+                ],
+              ),
+            ),
           ),
           SizedBox(
             height: 250,
