@@ -48,12 +48,8 @@ class _VideoCardState extends State<VideoCard> {
                   height: 165,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    height: 165,
-                    decoration: const BoxDecoration(
-                        gradient: LinearGradient(colors: [Color(0xFF6A1B9A), Color(0xFFFF2E88)])),
-                    child: const Center(child: Icon(Icons.mic, size: 56)),
-                  ),
+                  errorBuilder: (_, __, ___) =>
+                      const CoverFallback(width: double.infinity, height: 165),
                 ),
               ),
               Padding(
@@ -77,4 +73,21 @@ class _VideoCardState extends State<VideoCard> {
       ),
     );
   }
+}
+
+/// Capa usada quando a miniatura do YouTube não carrega.
+class CoverFallback extends StatelessWidget {
+  const CoverFallback({super.key, required this.width, required this.height});
+
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: width,
+        height: height,
+        decoration: const BoxDecoration(
+            gradient: LinearGradient(colors: [Color(0xFF6A1B9A), Color(0xFFFF2E88)])),
+        child: const Center(child: Icon(Icons.mic, size: 56)),
+      );
 }

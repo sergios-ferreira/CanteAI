@@ -4,8 +4,8 @@ import '../db.dart';
 import '../movement.dart';
 import '../ranking_table.dart';
 import '../sing.dart';
+import '../turn.dart';
 import 'picker.dart';
-import 'round_summary.dart';
 
 /// Modos com placar: Single Player (uma pessoa e uma fila) e Multiplayer (rodadas).
 class PartyScreen extends StatefulWidget {
@@ -117,27 +117,7 @@ class _PartyScreenState extends State<PartyScreen> {
   }
 
   Future<void> _playTurn() async {
-    final turn = _next!;
-    final sessionId = _session!['id'] as int;
-    final singerId = turn['singer_id'] as int;
-    final round = turn['round'] as int;
-    var sang = false;
-    await sing(context, turn, singer: turn['singer'] as String, onScore: (score) async {
-      final before = await Db.instance.ranking(sessionId);
-      await Db.instance.scoreQueued(turn['queue_id'] as int, score);
-      final after = await Db.instance.ranking(sessionId);
-      sang = true;
-      final position = after.indexWhere((r) => r['id'] == singerId) + 1;
-      return '$positionº no ranking, ${movementText(movement(before, after, singerId))}';
-    });
-    // Última pessoa da rodada: mostra o ranking com quem subiu e desceu.
-    final following = await Db.instance.nextTurn(sessionId);
-    if (sang && mounted && (following == null || following['round'] != round)) {
-      await Navigator.push<void>(
-          context,
-          MaterialPageRoute(
-              builder: (_) => RoundSummaryScreen(sessionId: sessionId, round: round)));
-    }
+    await playTurn(context, _session!['id'] as int, _next!);
     await _load();
   }
 

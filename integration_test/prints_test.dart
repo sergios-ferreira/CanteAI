@@ -5,6 +5,7 @@ import 'package:canteai/db.dart';
 import 'package:canteai/main.dart';
 import 'package:canteai/screens/result.dart';
 import 'package:canteai/screens/round_summary.dart';
+import 'package:canteai/video_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,6 +78,11 @@ void main() {
     }
 
     await shot('1-inicio');
+
+    await tester.tap(find.byType(VideoCard).first);
+    await shot('12-musica');
+    await tester.pageBack();
+    await settle();
 
     await tester.tap(find.text('Placar'));
     await shot('8-placar');

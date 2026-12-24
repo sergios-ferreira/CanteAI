@@ -22,7 +22,7 @@ const _page = '''
 <script>
   const send = (m) => window.chrome.webview.postMessage(m);
   function onYouTubeIframeAPIReady() {
-    new YT.Player('player', {
+    window.player = new YT.Player('player', {
       videoId: new URLSearchParams(location.search).get('v'),
       playerVars: {autoplay: 1, rel: 0, origin: location.origin},
       events: {
@@ -35,9 +35,13 @@ const _page = '''
 ''';
 
 class PlayerScreen extends StatefulWidget {
-  const PlayerScreen({super.key, required this.video});
+  const PlayerScreen({super.key, required this.video, this.upNext, this.leader});
 
   final DbRow video;
+
+  /// Textos da barra inferior.
+  final String? upNext;
+  final String? leader;
 
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
@@ -84,6 +88,45 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
   }
 
+  void _seek(int seconds) =>
+      _controller.executeScript('player.seekTo(player.getCurrentTime() + $seconds, true)');
+
+  void _togglePause() => _controller.executeScript(
+      'player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo()');
+
+  Widget _bar() {
+    final ready = _controller.value.isInitialized && _error == null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      child: Row(
+        children: [
+          OutlinedButton.icon(
+              onPressed: ready ? () => _seek(-10) : null,
+              icon: const Icon(Icons.replay_10),
+              label: const Text('Voltar 10s')),
+          const SizedBox(width: 12),
+          FilledButton.icon(
+              onPressed: ready ? _togglePause : null,
+              icon: const Icon(Icons.play_arrow),
+              label: const Text('Tocar / pausar')),
+          const SizedBox(width: 12),
+          OutlinedButton.icon(
+              onPressed: ready ? () => _seek(10) : null,
+              icon: const Icon(Icons.forward_10),
+              label: const Text('Avançar 10s')),
+          const Spacer(),
+          if (widget.upNext != null)
+            Text(widget.upNext!, style: const TextStyle(fontSize: 18, color: Color(0xFF00E5FF))),
+          if (widget.leader != null) ...[
+            const SizedBox(width: 32),
+            Text(widget.leader!,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _messages?.cancel();
@@ -103,7 +146,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
     return Scaffold(
       appBar: AppBar(title: Text(widget.video['title'] as String)),
-      body: body,
+      body: Column(children: [Expanded(child: body), _bar()]),
     );
   }
 }
