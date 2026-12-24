@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../scaled.dart';
 import '../db.dart';
 import '../score.dart';
+import '../titles.dart';
 import '../youtube.dart';
 
 /// Cadastro de músicas, categorias e frases.
@@ -233,8 +234,8 @@ class _VideoDialogState extends State<_VideoDialog> {
       if (info == null) {
         _error = 'Não achei os dados. Preencha à mão.';
       } else {
-        _title.text = info.title;
-        _artist.text = info.artist;
+        _title.text = cleanTitle(info.title);
+        _artist.text = cleanTitle(info.artist);
       }
     });
   }
@@ -247,8 +248,8 @@ class _VideoDialogState extends State<_VideoDialog> {
     }
     await Db.instance.save('videos', {
       'category_id': _category,
-      'title': _title.text.trim(),
-      'artist': _artist.text.trim(),
+      'title': cleanTitle(_title.text),
+      'artist': cleanTitle(_artist.text),
       'youtube_id': id,
     }, widget.video?['id'] as int?);
     if (mounted) Navigator.pop(context);

@@ -5,6 +5,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'score.dart';
 import 'seed_phrases.dart';
 import 'seed_songs.dart';
+import 'titles.dart';
 
 typedef DbRow = Map<String, Object?>;
 
@@ -33,7 +34,10 @@ class Db {
         onUpgrade: (db, from, to) async {
           if (from < 2) await _createGame(db);
           if (from < 3) await _addTotalRounds(db);
-          if (from < 4) await _addSeedSongs(db);
+          if (from < 4) {
+            await _normalizeTitles(db);
+            await _addSeedSongs(db);
+          }
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
@@ -71,6 +75,20 @@ class Db {
   /// No Multiplayer, rodadas = quantas músicas cada pessoa canta.
   static Future<void> _addTotalRounds(Database db) => db
       .execute('ALTER TABLE sessions ADD COLUMN total_rounds INTEGER NOT NULL DEFAULT 3');
+
+  /// Aplica o padrão nas músicas cadastradas antes dele.
+  static Future<void> _normalizeTitles(Database db) async {
+    for (final v in await db.query('videos')) {
+      await db.update(
+          'videos',
+          {
+            'title': cleanTitle(v['title'] as String),
+            'artist': cleanTitle(v['artist'] as String),
+          },
+          where: 'id = ?',
+          whereArgs: [v['id']]);
+    }
+  }
 
   /// Entra uma vez só: se a pessoa apagar as músicas, elas não voltam.
   /// Links que já foram cadastrados não são repetidos.
