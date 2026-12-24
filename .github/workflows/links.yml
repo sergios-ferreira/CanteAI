@@ -1,0 +1,11 @@
+name: links
+on: push
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for id in X9W32EDfnlo _xq8zUK8LZw pcupYEPKs8c NpredIiYzBM; do
+            r=$(curl -s -w ' %{http_code}' "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=$id")
+            echo "CAND $id $r"
+          done
