@@ -129,6 +129,9 @@ const lembrar = () => {
   try { return JSON.parse(localStorage.getItem('canteai')) || {}; } catch (_) { return {}; }
 };
 
+// O nome fica no celular para as próximas rodadas; as músicas são de cada rodada.
+try { el('nome').value = localStorage.getItem('canteai-nome') || ''; } catch (_) {}
+
 async function api(acao, corpo) {
   const r = await fetch('/canteai/api/' + acao, corpo && {method: 'POST', body: JSON.stringify(corpo)});
   const dados = await r.json();
@@ -207,6 +210,7 @@ el('entrar').onsubmit = async e => {
   try {
     eu = await api('entrar', {noite, nome: el('nome').value});
     el('aviso').textContent = '';
+    try { localStorage.setItem('canteai-nome', eu.nome); } catch (_) {}
     guardar();
     desenhar();
   } catch (erro) { el('aviso').textContent = erro.message; }
