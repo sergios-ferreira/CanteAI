@@ -10,6 +10,6 @@ const seedSongs = [
   (title: 'VOU DEIXAR', artist: 'SKANK', id: 'J4q7vD5X8lQ'),
   (title: 'INFINITA HIGHWAY', artist: 'ENGENHEIROS DO HAWAII', id: 'jwA8PXvn004'),
   (title: 'EXAGERADO', artist: 'CAZUZA', id: '0sXPSndsfWs'),
-  (title: 'SÓ OS LOUCOS SABEM', artist: 'CHARLIE BROWN JR.', id: '920HGv3vVjM'),
+  (title: 'SÓ OS LOUCOS SABEM', artist: 'CHARLIE BROWN JR.', id: 'lKxLxfyBhGE'),
   (title: 'MALUCO BELEZA', artist: 'RAUL SEIXAS', id: '-1iqy6KDb6E'),
 ];
