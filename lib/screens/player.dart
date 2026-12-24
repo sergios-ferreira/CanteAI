@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:webview_windows/webview_windows.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../db.dart';
 
@@ -53,6 +55,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
   String? _error;
   bool _finished = false;
 
+  /// Vídeo ocupando a tela toda, sem as barras.
+  bool _full = false;
+
+  /// A janela já estava em tela cheia (F11) antes do botão?
+  bool _wasFullScreen = false;
+
   @override
   void initState() {
     super.initState();
@@ -94,6 +102,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _togglePause() => _controller.executeScript(
       'player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo()');
 
+  Future<void> _setFull(bool full) async {
+    if (full == _full) return;
+    if (full) _wasFullScreen = await windowManager.isFullScreen();
+    await windowManager.setFullScreen(full || _wasFullScreen);
+    if (mounted) setState(() => _full = full);
+  }
+
   Widget _bar() {
     final ready = _controller.value.isInitialized && _error == null;
     return Padding(
@@ -114,6 +129,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
               onPressed: ready ? () => _seek(10) : null,
               icon: const Icon(Icons.forward_10),
               label: const Text('Avançar 10s')),
+          const SizedBox(width: 12),
+          OutlinedButton.icon(
+              onPressed: ready ? () => _setFull(true) : null,
+              icon: const Icon(Icons.fullscreen),
+              label: const Text('Tela cheia')),
           const Spacer(),
           if (widget.upNext != null)
             Text(widget.upNext!, style: const TextStyle(fontSize: 18, color: Color(0xFF00E5FF))),
@@ -129,6 +149,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   @override
   void dispose() {
+    // A música acabou ou o cantor voltou: a janela fica como estava antes.
+    if (_full && !_wasFullScreen) windowManager.setFullScreen(false);
     _messages?.cancel();
     _controller.dispose();
     super.dispose();
@@ -144,9 +166,39 @@ class _PlayerScreenState extends State<PlayerScreen> {
     } else {
       body = const Center(child: CircularProgressIndicator());
     }
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.video['title'] as String)),
-      body: Column(children: [Expanded(child: body), _bar()]),
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => _setFull(false)},
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          appBar: _full ? null : AppBar(title: Text(widget.video['title'] as String)),
+          body: Column(
+            children: [
+              // O Stack fica sempre na árvore para o vídeo não recarregar.
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    body,
+                    if (_full)
+                      Positioned(
+                        top: 16,
+                        right: 16,
+                        child: IconButton.filledTonal(
+                          tooltip: 'Sair da tela cheia',
+                          iconSize: 32,
+                          onPressed: () => _setFull(false),
+                          icon: const Icon(Icons.fullscreen_exit),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (!_full) _bar(),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
