@@ -78,13 +78,6 @@ Links ainda não testados.
 - TÃO SOMENTE UMA VEZ | ADILSON RAMOS | https://youtu.be/VIZDb8XhaxU
 - ONDE ANDARÁ VOCÊ? | ALÍPIO MARTINS | https://youtu.be/in_scAcXpmY
 - PRA MIM JÁ MORREU | ALÍPIO MARTINS | https://youtu.be/eMj0U9I6l8o
-- LUZ DO AMANHECER | BANDA AR 15 | https://youtu.be/EJdKzrfy1no
-- VOU FAZER O P | BANDA BATIDÃO | https://youtu.be/TjUKgzT6ups
-- PLANO B | BANDA BATIDÃO DO MELODY | https://youtu.be/9jzYPvdjmwI
-- SOZINHA | BANDA BATIDÃO DO MELODY | https://youtu.be/voE1rD3DhU8
-- PROCURE ME ESQUECER | BANDA LABAREDAS | https://youtu.be/HD_qjwr5vFA
-- MELHOR AMIGA | BANDA RAVELLY E BONDE DO BATIDÃO | https://youtu.be/1faAXWnae8M
-- LUZ DO MUNDO | BANDA WARILOU | https://youtu.be/qLTdQVPBt9w
 - CASA BONITA | BARTÔ GALENO | https://youtu.be/EiExzBqmsNg
 - ESTA CIDADE É UMA SELVA | BARTÔ GALENO | https://youtu.be/f5fTrUqlHuA
 - MALENA | BARTÔ GALENO | https://youtu.be/jl0rKTQvpmQ
@@ -110,9 +103,6 @@ Links ainda não testados.
 - DO JEITO QUE VOCÊ DEIXOU | GILLIARD | https://youtu.be/pz4w5Cj51m8
 - NÃO DIGA NADA | GILLIARD | https://youtu.be/KsGpXBT64FY
 - NOSSO JURAMENTO | GILLIARD | https://youtu.be/gJmkV7GBqEA
-- BRIGA DE CASAL | NELSINHO RODRIGUES | https://youtu.be/oTlMEMEytuQ
-- EU VOLTAREI | NELSINHO RODRIGUES | https://youtu.be/N8ttnVHA9sQ
-- SENTIMENTOS DE AMOR | NELSINHO RODRIGUES | https://youtu.be/tj-WJnAeUyk
 - DOMINGO À TARDE | NELSON NED | https://youtu.be/24m-j0DXoMM
 - SE AS FLORES PUDESSEM FALAR | NELSON NED | https://youtu.be/5ZFZXL0PZiQ
 - A VOLTA DO BOÊMIO | NILTON CÉSAR | https://youtu.be/6rqKk_yWyf8
@@ -123,18 +113,31 @@ Links ainda não testados.
 - MEU FILHO DEUS QUE LHE PROTEJA | PAULO SÉRGIO | https://youtu.be/elEItUuIncc
 - NÃO QUERO VOCÊ | PAULO SÉRGIO | https://youtu.be/0h8RqDicUkY
 - NO DIA EM QUE PARTI | PAULO SÉRGIO | https://youtu.be/z6D_O9DR0oA
-- AMOR CALADO | TECNO SHOW | https://youtu.be/db9fDWoS4yM
-- AO PÔR DO SOL | TEDDY MAX | https://youtu.be/K2C6qVG3BnA
 - COMO VOCÊ MUDOU PRA MIM | WALDICK SORIANO | https://youtu.be/O2wNjxLFe9w
 - O MOÇO POBRE | WALDICK SORIANO | https://youtu.be/68Rd4XIlW-U
 - PERFUME DE GARDÊNIA | WALDICK SORIANO | https://youtu.be/YrKzl-WEufU
 - TORTURAS DE AMOR | WALDICK SORIANO | https://youtu.be/SkxlPo9D0QY
-- CONQUISTA | WANDERLEY ANDRADE | https://youtu.be/S3S4DsexBT0
 - AMIGOS DE BAR | ZEZO | https://youtu.be/7dgQzDgeOHA
 - EU TE AMO FORTALEZA | ZEZO | https://youtu.be/b8vzf4NKC2E
 - INDIFERENÇA | ZEZO | https://youtu.be/Z35OINWCEgw
 - MEU VÍCIO É VOCÊ | ZEZO | https://youtu.be/IK9Dgl2xvro
 - SEMPRE SERÁ | ZEZO | https://youtu.be/vNcVtnOPRYU
+
+## Tecnobrega
+
+- LUZ DO AMANHECER | BANDA AR 15 | https://youtu.be/EJdKzrfy1no
+- VOU FAZER O P | BANDA BATIDÃO | https://youtu.be/TjUKgzT6ups
+- PLANO B | BANDA BATIDÃO DO MELODY | https://youtu.be/9jzYPvdjmwI
+- SOZINHA | BANDA BATIDÃO DO MELODY | https://youtu.be/voE1rD3DhU8
+- PROCURE ME ESQUECER | BANDA LABAREDAS | https://youtu.be/HD_qjwr5vFA
+- MELHOR AMIGA | BANDA RAVELLY E BONDE DO BATIDÃO | https://youtu.be/1faAXWnae8M
+- LUZ DO MUNDO | BANDA WARILOU | https://youtu.be/qLTdQVPBt9w
+- BRIGA DE CASAL | NELSINHO RODRIGUES | https://youtu.be/oTlMEMEytuQ
+- EU VOLTAREI | NELSINHO RODRIGUES | https://youtu.be/N8ttnVHA9sQ
+- SENTIMENTOS DE AMOR | NELSINHO RODRIGUES | https://youtu.be/tj-WJnAeUyk
+- AMOR CALADO | TECNO SHOW | https://youtu.be/db9fDWoS4yM
+- AO PÔR DO SOL | TEDDY MAX | https://youtu.be/K2C6qVG3BnA
+- CONQUISTA | WANDERLEY ANDRADE | https://youtu.be/S3S4DsexBT0
 
 ## Calypso
 

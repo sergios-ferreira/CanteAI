@@ -29,7 +29,7 @@ class Db {
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 12,
+        version: 13,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
@@ -54,6 +54,7 @@ class Db {
           if (from < 10) await _addBroken(db);
           if (from < 11 && repertoire != null) await _addRepertoire(db, repertoire);
           if (from < 12) await _splitBregaCalypso(db);
+          if (from < 13) await _createTecnobrega(db);
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
@@ -168,6 +169,33 @@ class Db {
     await db.update('videos', {'category_id': await category('Brega')},
         where: 'category_id = ?', whereArgs: [from]);
     await db.delete('categories', where: 'id = ?', whereArgs: [from]);
+  }
+
+  /// Os artistas do tecnobrega e do melody saem de "Brega".
+  static Future<void> _createTecnobrega(Database db) async {
+    const artists = [
+      'BANDA AR 15',
+      'BANDA BATIDÃO',
+      'BANDA BATIDÃO DO MELODY',
+      'BANDA LABAREDAS',
+      'BANDA RAVELLY E BONDE DO BATIDÃO',
+      'BANDA SAYONARA',
+      'BANDA WARILOU',
+      'GABY AMARANTOS',
+      'NELSINHO RODRIGUES',
+      'TECNO SHOW',
+      'TEDDY MAX',
+      'WANDERLEY ANDRADE',
+    ];
+    final brega = await db.query('categories', where: "name = 'Brega'");
+    if (brega.isEmpty) return;
+    final found = await db.query('categories', where: "name = 'Tecnobrega'");
+    final id = found.isNotEmpty
+        ? found.first['id'] as int
+        : await db.insert('categories', {'name': 'Tecnobrega'});
+    await db.update('videos', {'category_id': id},
+        where: 'category_id = ? AND artist IN (${List.filled(artists.length, '?').join(', ')})',
+        whereArgs: [brega.first['id'], ...artists]);
   }
 
   /// Entra uma vez só, sem repetir vídeo nem música, em nenhuma categoria.
