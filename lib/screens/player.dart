@@ -52,6 +52,7 @@ class PlayerScreen extends StatefulWidget {
 class _PlayerScreenState extends State<PlayerScreen> {
   final _controller = WebviewController();
   StreamSubscription<dynamic>? _messages;
+  StreamSubscription<bool>? _youtubeFull;
   String? _error;
   bool _finished = false;
 
@@ -78,6 +79,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       await _controller.addVirtualHostNameMapping(
           _host, dir.path, WebviewHostResourceAccessKind.allow);
       _messages = _controller.webMessage.listen(_onMessage);
+      // O botão de tela cheia do próprio YouTube só expande dentro do quadro;
+      // o app precisa acompanhar.
+      _youtubeFull = _controller.containsFullScreenElementChanged.listen(_setFull);
       await _controller.loadUrl('https://$_host/player.html?v=${widget.video['youtube_id']}');
       if (mounted) setState(() {});
     } catch (e) {
@@ -103,10 +107,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
       'player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo()');
 
   Future<void> _setFull(bool full) async {
-    if (full == _full) return;
-    if (full) _wasFullScreen = await windowManager.isFullScreen();
+    if (full == _full || !mounted) return;
+    setState(() => _full = full);
+    if (full) {
+      _wasFullScreen = await windowManager.isFullScreen();
+    } else {
+      await _controller.executeScript(
+          'if (document.fullscreenElement) document.exitFullscreen()');
+    }
     await windowManager.setFullScreen(full || _wasFullScreen);
-    if (mounted) setState(() => _full = full);
   }
 
   Widget _bar() {
@@ -152,6 +161,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     // A música acabou ou o cantor voltou: a janela fica como estava antes.
     if (_full && !_wasFullScreen) windowManager.setFullScreen(false);
     _messages?.cancel();
+    _youtubeFull?.cancel();
     _controller.dispose();
     super.dispose();
   }
