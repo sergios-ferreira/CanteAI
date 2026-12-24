@@ -2,6 +2,11 @@ name: Windows
 
 on: [push, workflow_dispatch]
 
+# Um push novo cancela o anterior, para prints antigos não sobrescreverem os novos.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 

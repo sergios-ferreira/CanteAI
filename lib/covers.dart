@@ -45,7 +45,7 @@ class StageArt extends StatelessWidget {
           painter: _StagePainter(seed),
           child: mic
               ? const Align(
-                  alignment: Alignment(0.45, 0.1),
+                  alignment: Alignment(0.25, -0.1),
                   child: FractionallySizedBox(
                     heightFactor: 0.45,
                     child: FittedBox(child: Icon(Icons.mic_external_on, color: Color(0xDDFFFFFF))),
