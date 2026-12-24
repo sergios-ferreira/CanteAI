@@ -23,7 +23,7 @@ class Db {
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 4,
+        version: 5,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
@@ -37,6 +37,11 @@ class Db {
           if (from < 4) {
             await _normalizeTitles(db);
             await _addSeedSongs(db);
+          }
+          // Links que saíram do ar em versões anteriores.
+          if (from < 5) {
+            await db.update('videos', {'youtube_id': 'pcupYEPKs8c'},
+                where: "youtube_id IN ('920HGv3vVjM', 'lKxLxfyBhGE')");
           }
         },
         singleInstance: path != inMemoryDatabasePath,
