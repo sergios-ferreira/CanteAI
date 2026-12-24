@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
@@ -81,6 +82,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// Contagem na tela. Ela corre enquanto o vídeo carrega por trás.
   int _count = 3;
   Timer? _countdown;
+  final _beep = AudioPlayer();
   bool _videoReady = false;
   bool _started = false;
 
@@ -92,12 +94,23 @@ class _PlayerScreenState extends State<PlayerScreen> {
     super.initState();
     _countdown = Timer.periodic(const Duration(seconds: 1), (timer) {
       setState(() => _count--);
+      _play(_count == 0 ? 'bip-final' : 'bip');
       if (_count == 0) {
         timer.cancel();
         _tryStart();
       }
     });
+    _play('bip');
+    // A música já abre em tela cheia; Esc ou o botão do canto voltam ao normal.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _setFull(true));
     _start();
+  }
+
+  /// Sem som na máquina, a contagem segue só na tela.
+  Future<void> _play(String name) async {
+    try {
+      await _beep.play(AssetSource('sounds/$name.wav'));
+    } catch (_) {}
   }
 
   Future<void> _start() async {
@@ -133,6 +146,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     } else if ('$message'.startsWith('error:')) {
       // Vídeo que o YouTube recusa já fica marcado para correção.
       _markBroken(true);
+      _setFull(false);
       setState(() => _error =
           'O YouTube não deixou tocar este vídeo ($message). Tente outro link da mesma música.');
     }
@@ -218,7 +232,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
     setState(() => _full = full);
     if (full) {
       _wasFullScreen = await windowManager.isFullScreen();
-    } else {
+      if (!mounted) return;
+    } else if (_controller.value.isInitialized) {
       await _controller.executeScript(
           'if (document.fullscreenElement) document.exitFullscreen()');
     }
@@ -273,6 +288,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     // A música acabou ou o cantor voltou: a janela fica como estava antes.
     if (_full && !_wasFullScreen) windowManager.setFullScreen(false);
     _countdown?.cancel();
+    _beep.dispose();
     _giveUp?.cancel();
     _messages?.cancel();
     _youtubeFull?.cancel();
