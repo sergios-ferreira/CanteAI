@@ -30,6 +30,7 @@ flutter:
   assets:
     - assets/sounds/
     - assets/musicas/
+    - assets/icone/logo.png
   fonts:
     - family: Figtree
       fonts:

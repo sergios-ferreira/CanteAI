@@ -34,6 +34,8 @@ page = (read('tools/site_modelo.html')
         .replace('__BRICOLAGE__', font('BricolageGrotesque_800ExtraBold.ttf'))
         .replace('__FIGTREE__', font('Figtree_400Regular.ttf'))
         .replace('__FIGTREE_BOLD__', font('Figtree_800ExtraBold.ttf'))
+        .replace('__ICONE__', 'data:image/png;base64,' + base64.b64encode(
+            (ROOT / 'assets/icone/favicon.png').read_bytes()).decode())
         .replace('__MUSICAS__', data))
 out = ROOT / 'site/canteai/index.html'
 out.parent.mkdir(parents=True, exist_ok=True)

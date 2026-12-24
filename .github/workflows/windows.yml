@@ -23,6 +23,8 @@ jobs:
           channel: stable
           flutter-version: 3.50.4
       - run: flutter create --platforms=windows --project-name canteai .
+      - run: copy /y assets\icone\canteai.ico windows\runner\resources\app_icon.ico
+        shell: cmd
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test

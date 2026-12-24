@@ -168,12 +168,16 @@ class _HomeScreenState extends State<HomeScreen> {
             InkWell(
               onTap: _goHome,
               borderRadius: BorderRadius.circular(8),
-              child: const Text('CanteAí',
-                  style: TextStyle(
-                      fontFamily: displayFont,
-                      fontSize: 34,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.neon)),
+              child: Row(children: [
+                Image.asset('assets/icone/logo.png', width: 56, height: 56),
+                const SizedBox(width: 8),
+                const Text('CanteAí',
+                    style: TextStyle(
+                        fontFamily: displayFont,
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.neon)),
+              ]),
             ),
             const SizedBox(width: 32),
             _navItem('Início', _goHome, selected: _tab == 0),

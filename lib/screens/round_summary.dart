@@ -162,12 +162,7 @@ class _RoundSummaryScreenState extends State<RoundSummaryScreen> {
           Positioned(
             left: 48,
             top: 32,
-            child: Text('CanteAí',
-                style: TextStyle(
-                    fontFamily: displayFont,
-                    fontSize: 40,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.neon)),
+            child: Image.asset('assets/icone/logo.png', width: 120, height: 120),
           ),
         ],
       );
