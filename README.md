@@ -13,7 +13,7 @@ No PowerShell:
 # necessário com o Visual Studio novo, por causa do plugin webview_windows
 $env:CL = "/D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS"
 flutter create --platforms=windows --project-name canteai .
-copy /y assets\icone\canteai.ico windows\runner\resources\app_icon.ico
+powershell -ExecutionPolicy Bypass -File tool\windows.ps1 preparar
 flutter pub get
 flutter run -d windows
 ```

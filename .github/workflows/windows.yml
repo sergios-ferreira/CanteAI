@@ -23,8 +23,7 @@ jobs:
           channel: stable
           flutter-version: 3.50.4
       - run: flutter create --platforms=windows --project-name canteai .
-      - run: copy /y assets\icone\canteai.ico windows\runner\resources\app_icon.ico
-        shell: cmd
+      - run: powershell -ExecutionPolicy Bypass -File tool\windows.ps1 preparar
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
@@ -38,6 +37,7 @@ jobs:
             echo "LINK $id $code"
           done
       - run: flutter build windows --release
+      - run: powershell -ExecutionPolicy Bypass -File tool\windows.ps1 renomear
       - uses: actions/upload-artifact@v4
         with:
           name: canteai-windows
