@@ -1,8 +1,12 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'score.dart';
+import 'search.dart';
 import 'seed_phrases.dart';
 import 'seed_songs.dart';
 import 'titles.dart';
@@ -17,19 +21,22 @@ class Db {
   static late Db instance;
 
   /// [path] permite usar outro banco (os testes usam um em memória).
-  static Future<void> open({String? path}) async {
+  /// [repertoire] é o JSON das músicas que vêm com o app, linhas
+  /// [categoria, título, artista, ID do vídeo].
+  static Future<void> open({String? path, String? repertoire}) async {
     sqfliteFfiInit();
     path ??= p.join((await getApplicationSupportDirectory()).path, 'canteai.db');
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 5,
+        version: 6,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
           await _createGame(db);
           await _addTotalRounds(db);
           await _addSeedSongs(db);
+          if (repertoire != null) await _addRepertoire(db, repertoire);
         },
         onUpgrade: (db, from, to) async {
           if (from < 2) await _createGame(db);
@@ -43,6 +50,7 @@ class Db {
             await db.update('videos', {'youtube_id': 'pcupYEPKs8c'},
                 where: "youtube_id IN ('920HGv3vVjM', 'lKxLxfyBhGE')");
           }
+          if (from < 6 && repertoire != null) await _addRepertoire(db, repertoire);
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
@@ -113,6 +121,34 @@ class Db {
         'youtube_id': song.id,
       });
     }
+  }
+
+  /// Entra uma vez só, sem repetir vídeo nem música já cadastrada na categoria.
+  static Future<void> _addRepertoire(Database db, String json) async {
+    final categories = {
+      for (final c in await db.query('categories'))
+        (c['name'] as String).toLowerCase(): c['id'] as int
+    };
+    String song(Object? category, String title, String artist) =>
+        '$category|${normalize('$title|$artist').replaceAll('.', '')}';
+    final ids = <String>{};
+    final songs = <String>{};
+    for (final v in await db.query('videos')) {
+      ids.add(v['youtube_id'] as String);
+      songs.add(song(v['category_id'], v['title'] as String, v['artist'] as String));
+    }
+    // Embaralha (sempre igual) para "Recém adicionadas" não vir de uma categoria só.
+    final rows = (jsonDecode(json) as List).cast<List<dynamic>>()..shuffle(Random(2026));
+    final batch = db.batch();
+    for (final row in rows) {
+      final [name as String, title as String, artist as String, id as String] = row;
+      final category = categories[name.toLowerCase()] ??=
+          await db.insert('categories', {'name': name});
+      if (!ids.add(id) || !songs.add(song(category, title, artist))) continue;
+      batch.insert('videos',
+          {'category_id': category, 'title': title, 'artist': artist, 'youtube_id': id});
+    }
+    await batch.commit(noResult: true);
   }
 
   // --- Jogo: uma noite por modo ('single' ou 'multi') ---
