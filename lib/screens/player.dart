@@ -9,6 +9,7 @@ import 'package:webview_windows/webview_windows.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../db.dart';
+import '../theme.dart';
 
 /// O YouTube recusa páginas sem origem (erro 153), então a página é servida
 /// por um host virtual em vez de ser carregada como texto.
@@ -23,11 +24,22 @@ const _page = '''
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
   const send = (m) => window.chrome.webview.postMessage(m);
+  // O vídeo fica parado até o app terminar a contagem e chamar start().
+  let ready = false, wanted = false;
+  function start() {
+    wanted = true;
+    if (ready) window.player.playVideo();
+  }
   function onYouTubeIframeAPIReady() {
     window.player = new YT.Player('player', {
       videoId: new URLSearchParams(location.search).get('v'),
-      playerVars: {autoplay: 1, rel: 0, origin: location.origin},
+      playerVars: {autoplay: 0, rel: 0, origin: location.origin},
       events: {
+        onReady: () => {
+          ready = true;
+          send('ready');
+          if (wanted) window.player.playVideo();
+        },
         onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) send('ended'); },
         onError: (e) => send('error:' + e.data)
       }
@@ -37,9 +49,12 @@ const _page = '''
 ''';
 
 class PlayerScreen extends StatefulWidget {
-  const PlayerScreen({super.key, required this.video, this.upNext, this.leader});
+  const PlayerScreen({super.key, required this.video, this.singer, this.upNext, this.leader});
 
   final DbRow video;
+
+  /// Quem vai cantar agora, se houver.
+  final String? singer;
 
   /// Textos da barra inferior.
   final String? upNext;
@@ -63,6 +78,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// A janela já estava em tela cheia (F11) antes do botão?
   bool _wasFullScreen = false;
 
+  /// Contagem antes de a música começar; null depois que ela começa.
+  int? _count = 3;
+  Timer? _countdown;
+
+  /// Se o player não avisar que está pronto, conta mesmo assim.
+  Timer? _giveUp;
+
   @override
   void initState() {
     super.initState();
@@ -84,7 +106,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       // o app precisa acompanhar.
       _youtubeFull = _controller.containsFullScreenElementChanged.listen(_setFull);
       await _controller.loadUrl('https://$_host/player.html?v=${widget.video['youtube_id']}');
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      _giveUp = Timer(const Duration(seconds: 10), _startCountdown);
+      setState(() {});
     } catch (e) {
       if (mounted) setState(() => _error = 'Não foi possível abrir o player: $e');
     }
@@ -92,7 +116,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   void _onMessage(dynamic message) {
     if (!mounted || _finished) return;
-    if (message == 'ended') {
+    if (message == 'ready') {
+      _startCountdown();
+    } else if (message == 'ended') {
       _finished = true;
       Navigator.pop(context, true);
     } else if ('$message'.startsWith('error:')) {
@@ -101,6 +127,68 @@ class _PlayerScreenState extends State<PlayerScreen> {
       setState(() => _error =
           'O YouTube não deixou tocar este vídeo ($message). Tente outro link da mesma música.');
     }
+  }
+
+  void _startCountdown() {
+    if (!mounted || _countdown != null || _error != null) return;
+    _giveUp?.cancel();
+    setState(() {
+      _countdown = Timer.periodic(const Duration(seconds: 1), (timer) {
+        if (_error != null) {
+          timer.cancel();
+        } else if (_count! > 1) {
+          setState(() => _count = _count! - 1);
+        } else {
+          timer.cancel();
+          setState(() => _count = null);
+          _controller.executeScript('start()');
+        }
+      });
+    });
+  }
+
+  /// Cobre o vídeo parado enquanto o cantor se prepara.
+  Widget _getReady() {
+    final singer = widget.singer;
+    return ColoredBox(
+      color: AppColors.stage,
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(singer == null ? 'Prepare-se!' : 'Prepare-se, $singer!',
+                  style: const TextStyle(
+                      fontFamily: displayFont, fontSize: 48, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              Text('${widget.video['title']} • ${widget.video['artist']}',
+                  style: const TextStyle(fontSize: 22, color: AppColors.muted)),
+              SizedBox(
+                height: 240,
+                child: Center(
+                  child: _countdown == null
+                      ? const CircularProgressIndicator()
+                      : AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 300),
+                          transitionBuilder: (child, animation) => ScaleTransition(
+                              scale: animation,
+                              child: FadeTransition(opacity: animation, child: child)),
+                          child: Text('$_count',
+                              key: ValueKey(_count),
+                              style: const TextStyle(
+                                  fontFamily: displayFont,
+                                  fontSize: 200,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.neon)),
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _markBroken(bool broken) async {
@@ -127,7 +215,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   Widget _bar() {
-    final ready = _controller.value.isInitialized && _error == null;
+    final ready = _controller.value.isInitialized && _error == null && _count == null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Row(
@@ -173,6 +261,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void dispose() {
     // A música acabou ou o cantor voltou: a janela fica como estava antes.
     if (_full && !_wasFullScreen) windowManager.setFullScreen(false);
+    _countdown?.cancel();
+    _giveUp?.cancel();
     _messages?.cancel();
     _youtubeFull?.cancel();
     _controller.dispose();
@@ -203,6 +293,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   fit: StackFit.expand,
                   children: [
                     body,
+                    if (_count != null && _error == null) _getReady(),
                     if (_full)
                       Positioned(
                         top: 16,

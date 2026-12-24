@@ -15,7 +15,8 @@ Future<void> sing(BuildContext context, DbRow video,
     Future<String?> Function(int score)? onScore}) async {
   final navigator = Navigator.of(context);
   final ended = await navigator.push<bool>(MaterialPageRoute(
-      builder: (_) => PlayerScreen(video: video, upNext: upNext, leader: leader)));
+      builder: (_) => PlayerScreen(
+          video: video, singer: singer, upNext: upNext, leader: leader)));
   if (ended != true) return;
   final score = Random().nextInt(101);
   // Grava antes de mostrar, para a nota não se perder se o app for fechado.
