@@ -53,6 +53,8 @@ function mais() {
     const li = document.createElement('li'), img = new Image(), div = document.createElement('div');
     img.loading = 'lazy';
     img.alt = '';
+    // Sem a capa, fica só o quadro colorido.
+    img.onerror = () => { img.onerror = null; img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; };
     img.src = 'https://i.ytimg.com/vi/' + m.v + '/mqdefault.jpg';
     const titulo = document.createElement('b'), sub = document.createElement('span');
     titulo.textContent = m.t;
