@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../db.dart';
-import '../movement.dart';
 import '../ranking_table.dart';
 import '../sing.dart';
 import '../turn.dart';
