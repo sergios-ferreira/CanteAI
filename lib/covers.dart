@@ -25,7 +25,7 @@ class Cover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget normal() => _image(thumbnailUrl(videoId), () => StageArt(seed: seed));
+    Widget normal() => _image(thumbnailUrl(videoId), () => StageArt(seed: seed, mic: !large));
     if (!large) return normal();
     // Nem todo vídeo tem a versão grande.
     return _image('https://i.ytimg.com/vi/$videoId/maxresdefault.jpg', normal);

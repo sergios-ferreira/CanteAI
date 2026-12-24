@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../scaled.dart';
 import '../covers.dart';
 import '../db.dart';
+import '../fireworks.dart';
 import '../score.dart';
 import '../theme.dart';
 
@@ -29,6 +30,9 @@ class _ResultScreenState extends State<ResultScreen> {
   late final _score = widget.score ?? Random().nextInt(101);
   final _audio = AudioPlayer();
   String _phrase = '';
+
+  /// A contagem chegou na nota final.
+  bool _landed = false;
 
   @override
   void initState() {
@@ -70,6 +74,8 @@ class _ResultScreenState extends State<ResultScreen> {
           // Palco escurecido atrás da nota.
           StageArt(seed: Band.of(_score).index, mic: false),
           const ColoredBox(color: Color(0x88000000)),
+          // Nota muito boa (80 ou mais): fogos.
+          if (_landed && Band.of(_score) == Band.high) Fireworks(color: color),
           Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),
@@ -82,6 +88,7 @@ class _ResultScreenState extends State<ResultScreen> {
               TweenAnimationBuilder<int>(
                 tween: IntTween(begin: 0, end: _score),
                 duration: const Duration(seconds: 2),
+                onEnd: () => setState(() => _landed = true),
                 builder: (_, value, __) => Text('$value',
                     style: TextStyle(
                         fontFamily: displayFont,
