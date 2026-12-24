@@ -10,11 +10,12 @@ import 'theme.dart';
 /// Em Vários Cantores: abre a escolha pelo celular e acompanha quem terminou.
 class OnlineCard extends StatefulWidget {
   const OnlineCard(
-      {super.key, required this.sessionId, required this.rounds, required this.onImported});
+      {super.key, required this.sessionId, required this.rounds, required this.onStart});
 
   final int sessionId;
   final int rounds;
-  final Future<void> Function() onImported;
+  /// Chamado depois que as músicas entraram no jogo.
+  final Future<void> Function() onStart;
 
   @override
   State<OnlineCard> createState() => _OnlineCardState();
@@ -81,17 +82,42 @@ class _OnlineCardState extends State<OnlineCard> {
 
   Future<void> _open() => _run(() async => _show(await _online.open(widget.rounds)));
 
-  Future<void> _finish({required bool bring}) => _run(() async {
-        // Pega a última versão antes de fechar.
-        final night = bring ? await _online.current() : null;
+  Future<void> _cancel() => _run(() async {
         await _online.close();
         _show(null);
-        if (night != null) {
-          final added = await importNight(Db.instance, widget.sessionId, night);
-          _message = '$added música(s) entraram no jogo.';
-          await widget.onImported();
-        }
       });
+
+  /// Fecha a escolha e começa. Quem não completou fica de fora, com aviso antes.
+  Future<void> _start() async {
+    final night = _night!;
+    final out = [for (final p in night.people) if (!p.ready) p.name];
+    if (out.isNotEmpty) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Começar mesmo assim?'),
+          content: Text('Ainda não terminaram e vão ficar de fora: ${out.join(', ')}.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Esperar')),
+            FilledButton(
+                onPressed: () => Navigator.pop(context, true), child: const Text('Começar')),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+    }
+    var added = 0;
+    await _run(() async {
+      // Pega a última versão antes de fechar.
+      final last = await _online.current();
+      if (last == null) throw Exception('Essa rodada já foi encerrada.');
+      added = await importNight(Db.instance, widget.sessionId, last);
+      await _online.close();
+      _show(null);
+      _message = '$added música(s) entraram no jogo.';
+    });
+    if (added > 0 && mounted) await widget.onStart();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,14 +132,16 @@ class _OnlineCardState extends State<OnlineCard> {
               OutlinedButton.icon(
                 onPressed: _busy ? null : _open,
                 icon: const Icon(Icons.qr_code_2),
-                label: Text('Abrir escolha pelo celular (${widget.rounds} rodadas)'),
+                label: Text('Criar rodada pelo celular (${widget.rounds} músicas por pessoa)'),
               )
             else ...[
+              Text('Rodada ${night.code}: ${night.rounds} música(s) por pessoa',
+                  style: const TextStyle(fontSize: 16, color: AppColors.muted)),
               Text(
                   night.allReady
-                      ? 'Todo mundo terminou!'
+                      ? 'Todo mundo terminou. Pode iniciar!'
                       : night.people.isEmpty
-                          ? 'Esperando o pessoal entrar...'
+                          ? 'Aguardando os participantes...'
                           : '${night.readyCount} de ${night.people.length} terminaram',
                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
@@ -137,12 +165,12 @@ class _OnlineCardState extends State<OnlineCard> {
                 spacing: 8,
                 children: [
                   TextButton(
-                      onPressed: _busy ? null : () => _finish(bring: false),
+                      onPressed: _busy ? null : _cancel,
                       child: const Text('Cancelar')),
-                  FilledButton(
-                      onPressed:
-                          _busy || night.readyCount == 0 ? null : () => _finish(bring: true),
-                      child: const Text('Fechar e trazer para o jogo')),
+                  FilledButton.icon(
+                      onPressed: _busy || night.readyCount == 0 ? null : _start,
+                      icon: const Icon(Icons.play_arrow),
+                      label: const Text('Iniciar karaokê')),
                 ],
               ),
             ],

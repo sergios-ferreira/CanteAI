@@ -19,9 +19,13 @@ class OnlinePerson {
 
 /// A rodada aberta para escolha pelo celular.
 class OnlineNight {
-  OnlineNight(this.rounds, this.people);
+  OnlineNight(this.id, this.rounds, this.people);
+  final String id;
   final int rounds;
   final List<OnlinePerson> people;
+
+  /// O código curto que aparece no app e no celular.
+  String get code => id.substring(0, 4).toUpperCase();
 
   int get readyCount => people.where((p) => p.ready).length;
   bool get allReady => people.isNotEmpty && readyCount == people.length;
@@ -56,7 +60,7 @@ class Online {
     if (data is! Map<String, dynamic>) throw Exception('Resposta inesperada da VPS.');
     if (response.statusCode != 200) throw Exception(data['erro'] ?? 'Erro na VPS.');
     if (data['aberta'] != true) return null;
-    return OnlineNight(data['rodadas'] as int, [
+    return OnlineNight(data['noite'] as String, data['rodadas'] as int, [
       for (final person in data['pessoas'] as List)
         OnlinePerson(person['nome'] as String, person['pronto'] as bool, {
           for (final song in (person['musicas'] as Map).entries)
@@ -82,6 +86,7 @@ class Online {
 
 /// Leva para Vários Cantores o que foi escolhido no celular. A rodada 1 do
 /// celular é a rodada atual do jogo; a ordem das pessoas é a ordem de entrada.
+/// Quem não completou e salvou todas as músicas fica de fora.
 /// Devolve quantas músicas entraram.
 Future<int> importNight(Db db, int sessionId, OnlineNight night) async {
   final first = await db.currentRound(sessionId);
@@ -91,7 +96,7 @@ Future<int> importNight(Db db, int sessionId, OnlineNight night) async {
   final videos = {for (final v in await db.videos()) v['youtube_id'] as String: v['id'] as int};
   var added = 0;
   for (final person in night.people) {
-    if (person.songs.isEmpty) continue;
+    if (!person.ready) continue;
     await db.addSinger(sessionId, person.name);
     final singer = (await db.singers(sessionId)).firstWhere(
         (s) => (s['name'] as String).toLowerCase() == person.name.toLowerCase())['id'] as int;

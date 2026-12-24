@@ -146,9 +146,10 @@ function desenhar() {
   el('entrar').hidden = !!eu;
   el('escolha').hidden = !eu;
   el('lista').classList.toggle('escolhendo', !!(noite && eu));
+  const codigo = noite ? noite.slice(0, 4).toUpperCase() : '';
   el('chamada').textContent = !noite ? '' : eu
-    ? eu.nome + ', toque na rodada e depois na música'
-    : 'Rodada aberta! Entre para escolher as suas músicas.';
+    ? eu.nome + ', escolha ' + rodadas + (rodadas > 1 ? ' músicas' : ' música') + ' (rodada ' + codigo + ')'
+    : 'Rodada ' + codigo + ' aberta! Entre para escolher as suas músicas.';
   el('vagas').textContent = '';
   for (let r = 1; r <= rodadas && eu; r++) {
     const b = document.createElement('button'), m = porId.get(escolhas[r]);
@@ -158,7 +159,10 @@ function desenhar() {
     b.onclick = () => { vaga = r; desenhar(); };
     el('vagas').append(b);
   }
-  el('salvar').disabled = !Object.keys(escolhas).length;
+  const feitas = Object.keys(escolhas).length;
+  el('salvar').disabled = feitas < rodadas;
+  el('salvar').textContent = feitas < rodadas
+    ? 'Escolhidas ' + feitas + ' de ' + rodadas : 'Salvar minhas músicas';
   for (const li of el('lista').children) marcar(li);
 }
 

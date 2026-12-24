@@ -123,9 +123,9 @@ def handle(data, action, body, key):
             raise Refused(403, 'Entre de novo com o seu nome.')
         songs = body.get('musicas')
         rounds = {str(r) for r in range(1, night['rodadas'] + 1)}
-        if (not isinstance(songs, dict) or not songs or not set(songs) <= rounds
+        if (not isinstance(songs, dict) or set(songs) != rounds
                 or not all(isinstance(v, str) and len(v) == 11 for v in songs.values())):
-            raise Refused(400, 'Escolha pelo menos uma música.')
+            raise Refused(400, f'Escolha as {night["rodadas"]} músicas antes de salvar.')
         person['musicas'], person['pronto'] = songs, True
         write(file, content)
         return {'ok': True}

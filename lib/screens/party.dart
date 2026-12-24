@@ -124,6 +124,13 @@ class _PartyScreenState extends State<PartyScreen> {
     await _load();
   }
 
+  /// Depois de receber as escolhas do celular, já chama a primeira música.
+  Future<void> _startNight() async {
+    await _load();
+    final ready = _singers.every((s) => (_missing[s['id']] ?? []).isEmpty);
+    if (mounted && ready && _next != null) await _playTurn();
+  }
+
   Future<void> _setRounds(int total) async {
     await Db.instance.setTotalRounds(_session!['id'] as int, total);
     await _load();
@@ -264,7 +271,7 @@ class _PartyScreenState extends State<PartyScreen> {
       else if (_next != null)
         _bigButton('Dar play: ${_next!['singer']}, ${_next!['title']}', _playTurn),
       if (_session != null)
-        OnlineCard(sessionId: _session!['id'] as int, rounds: total, onImported: _load),
+        OnlineCard(sessionId: _session!['id'] as int, rounds: total, onStart: _startNight),
       for (final s in _singers) _singerCard(s),
     ];
   }

@@ -43,6 +43,14 @@ void main() {
       ('Sérgio', [ids[2], ids[3]]),
     ]) {
       final me = await post('entrar', {'noite': night, 'nome': name});
+      // Sem todas as músicas, não salva.
+      final half = await post('salvar', {
+        'noite': night,
+        'pessoa': me['pessoa'],
+        'senha': me['senha'],
+        'musicas': {'1': songs[0]},
+      });
+      expect(half['erro'], isNotNull);
       expect((await online.current())!.allReady, isFalse);
       await post('salvar', {
         'noite': night,
@@ -51,8 +59,11 @@ void main() {
         'musicas': {'1': songs[0], '2': songs[1]},
       });
     }
+    expect((await online.current())!.allReady, isTrue);
+    // Entrou e não terminou: fica de fora.
+    await post('entrar', {'noite': night, 'nome': 'Marília'});
     final chosen = (await online.current())!;
-    expect(chosen.allReady, isTrue);
+    expect(chosen.allReady, isFalse);
     await online.close();
     expect(await online.current(), isNull);
 
