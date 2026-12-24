@@ -7,6 +7,7 @@ import '../scaled.dart';
 import '../covers.dart';
 import '../db.dart';
 import '../fireworks.dart';
+import '../reactions.dart';
 import '../score.dart';
 import '../theme.dart';
 
@@ -76,6 +77,8 @@ class _ResultScreenState extends State<ResultScreen> {
           const ColoredBox(color: Color(0x88000000)),
           // Nota muito boa (80 ou mais): fogos.
           if (_landed && Band.of(_score) == Band.high) Fireworks(color: color),
+          if (_landed && Band.of(_score) == Band.mid) const Confetti(),
+          if (_landed && Band.of(_score) == Band.low) const Tomatoes(),
           Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),
@@ -85,7 +88,9 @@ class _ResultScreenState extends State<ResultScreen> {
               if (widget.singer != null)
                 Text(widget.singer!,
                     style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold)),
-              TweenAnimationBuilder<int>(
+              Shake(
+                active: _landed && Band.of(_score) == Band.low,
+                child: TweenAnimationBuilder<int>(
                 tween: IntTween(begin: 0, end: _score),
                 duration: const Duration(seconds: 2),
                 onEnd: () => setState(() => _landed = true),
@@ -96,6 +101,7 @@ class _ResultScreenState extends State<ResultScreen> {
                         fontWeight: FontWeight.w800,
                         color: color,
                         shadows: [Shadow(color: color, blurRadius: 40)])),
+              ),
               ),
               Text(_phrase, textAlign: TextAlign.center, style: const TextStyle(fontSize: 40)),
               if (widget.note != null)
