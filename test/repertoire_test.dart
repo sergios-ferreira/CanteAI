@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:canteai/db.dart';
+import 'package:canteai/replaced_links.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -15,7 +16,7 @@ void main() {
     expect(videos.length, greaterThan(1400));
     // Os links que não tocam ficam marcados e fora das telas de escolha.
     final playable = await Db.instance.videos(playable: true);
-    expect(videos.length - playable.length, greaterThan(400));
+    expect(videos.length - playable.length, lessThan(20));
     await Db.instance.close();
   });
 
@@ -38,6 +39,12 @@ void main() {
         'youtube_id': 'antigo0000${n++}',
       });
     }
+    await Db.instance.save('videos', {
+      'category_id': old,
+      'title': 'LINK RUIM',
+      'artist': 'X',
+      'youtube_id': replacedLinks.keys.first,
+    });
     await Db.instance.close();
     final raw = await databaseFactoryFfi.openDatabase(path);
     await raw.execute('PRAGMA user_version = 10');
@@ -56,7 +63,11 @@ void main() {
     expect(of('TESTE GABY AMARANTOS'), 'Tecnobrega');
     expect(of('TESTE REGINALDO ROSSI'), 'Brega');
     expect(videos.length, greaterThan(1800));
-    expect((await Db.instance.videos(playable: true)).length, lessThan(videos.length - 400));
+    // O link ruim foi trocado no banco antigo, sem duplicar a música.
+    final ids = videos.map((v) => v['youtube_id']).toSet();
+    expect(ids, contains(replacedLinks.values.first));
+    expect(ids, isNot(contains(replacedLinks.keys.first)));
+    expect(ids, hasLength(videos.length));
     await Db.instance.close();
     dir.deleteSync(recursive: true);
   });

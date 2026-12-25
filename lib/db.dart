@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'broken_links.dart';
+import 'replaced_links.dart';
 import 'score.dart';
 import 'search.dart';
 import 'seed_phrases.dart';
@@ -30,7 +31,7 @@ class Db {
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 14,
+        version: 15,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
@@ -54,10 +55,13 @@ class Db {
                 where: "youtube_id IN ('920HGv3vVjM', 'lKxLxfyBhGE')");
           }
           if (from < 10) await _addBroken(db);
+          // Antes de acrescentar o repertório, para a troca não virar música repetida.
+          if (from < 15) await _replaceLinks(db);
           if (from < 11 && repertoire != null) await _addRepertoire(db, repertoire);
           if (from < 12) await _splitBregaCalypso(db);
           if (from < 13) await _createTecnobrega(db);
           if (from < 14) await _flagBrokenLinks(db);
+          if (from < 15 && repertoire != null) await _addRepertoire(db, repertoire);
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
@@ -99,6 +103,16 @@ class Db {
   /// Marca de "link com problema", para corrigir depois em Gerenciar.
   static Future<void> _addBroken(Database db) =>
       db.execute('ALTER TABLE videos ADD COLUMN broken INTEGER NOT NULL DEFAULT 0');
+
+  /// Troca o vídeo sem mexer no resto (fila e notas continuam na mesma música).
+  static Future<void> _replaceLinks(Database db) async {
+    final batch = db.batch();
+    replacedLinks.forEach((old, id) => batch.rawUpdate(
+        'UPDATE videos SET youtube_id = ?, broken = 0 WHERE youtube_id = ? '
+        'AND NOT EXISTS (SELECT 1 FROM videos WHERE youtube_id = ?)',
+        [id, old, id]));
+    await batch.commit(noResult: true);
+  }
 
   static Future<void> _flagBrokenLinks(Database db) => db.update('videos', {'broken': 1},
       where: 'youtube_id IN (${List.filled(brokenLinks.length, '?').join(', ')})',
