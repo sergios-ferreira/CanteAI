@@ -71,7 +71,8 @@ Future<bool?> checkVideo(String youtubeId) async {
   StreamSubscription<dynamic>? messages;
   try {
     final dir = await _playerFolder();
-    await controller.initialize();
+    // Sem limite, um player que não abre deixaria "Iniciar karaokê" travado.
+    await controller.initialize().timeout(const Duration(seconds: 10));
     await controller.setPopupWindowPolicy(WebviewPopupWindowPolicy.deny);
     await controller.addVirtualHostNameMapping(
         _host, dir.path, WebviewHostResourceAccessKind.allow);

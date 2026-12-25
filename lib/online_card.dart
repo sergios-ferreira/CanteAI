@@ -31,6 +31,10 @@ class _OnlineCardState extends State<OnlineCard> {
   // Vídeos novos já testados, e se há um teste em andamento.
   final _tested = <String>{};
   bool _testing = false;
+  // Música que está sendo inserida agora, para mostrar na tela.
+  String _inserting = '';
+  // Vídeos que já estão no catálogo: o que não estiver é música nova.
+  Set<String> _known = {};
   // Muda a cada abrir ou fechar: respostas pedidas antes são ignoradas.
   int _version = 0;
 
@@ -70,26 +74,38 @@ class _OnlineCardState extends State<OnlineCard> {
     }
   }
 
+  /// Nome da música vinda do YouTube, como vai aparecer no app.
+  String _label(NewSong? song) =>
+      song == null ? 'música nova' : '${song.title} • ${song.artist} (${song.category})';
+
   /// Testa os vídeos vindos do YouTube enquanto os outros ainda escolhem.
   Future<void> _test() async {
-    final night = _night;
-    if (night == null || _testing) return;
+    if (_night == null || _testing) return;
     final known = {for (final v in await Db.instance.videos()) v['youtube_id'] as String};
-    final pending = [
-      for (final person in night.people)
+    if (!mounted || _testing) return;
+    setState(() => _known = known);
+    final pending = {
+      for (final person in _night?.people ?? const <OnlinePerson>[])
         for (final id in person.songs.values)
-          if (!known.contains(id) && !_tested.contains(id)) id
-    ];
-    if (pending.isEmpty || _testing || !mounted) return;
-    setState(() => _testing = true);
-    final id = pending.first;
-    try {
-      if (await checkVideo(id) == false && await youtubeWorks()) {
-        await _online.reject([id]);
+          if (!known.contains(id) && !_tested.contains(id)) id: person.fresh[id]
+    };
+    if (pending.isEmpty) return;
+    var number = 0;
+    for (final MapEntry(key: id, value: song) in pending.entries) {
+      if (!mounted || _night == null) break;
+      number++;
+      setState(() {
+        _testing = true;
+        _inserting = 'Inserindo música $number de ${pending.length}: ${_label(song)}';
+      });
+      try {
+        if (await checkVideo(id) == false && await youtubeWorks()) {
+          await _online.reject([id]);
+        }
+        _tested.add(id);
+      } catch (_) {
+        // A VPS não recebeu o aviso: testa de novo no próximo ciclo.
       }
-      _tested.add(id);
-    } catch (_) {
-      // A VPS não recebeu o aviso: testa de novo no próximo ciclo.
     }
     if (mounted) setState(() => _testing = false);
   }
@@ -155,7 +171,9 @@ class _OnlineCardState extends State<OnlineCard> {
       }
       await _online.close();
       _show(null);
-      _message = '$added música(s) entraram no jogo.';
+      _message = '$added música(s) entraram no jogo.'
+          '${fresh.isEmpty ? '' : ' Inseridas no app: '
+              '${[for (final song in fresh) '${song[1]} • ${song[2]} (${song[0]})'].join(', ')}.'}';
     });
     if (added > 0 && mounted) await widget.onStart();
   }
@@ -198,14 +216,28 @@ class _OnlineCardState extends State<OnlineCard> {
                   leading: Icon(person.ready ? Icons.check_circle : Icons.hourglass_top,
                       color: person.ready ? AppColors.cyan : AppColors.muted),
                   title: Text(person.name, style: const TextStyle(fontSize: 18)),
-                  subtitle: person.refused.isEmpty
-                      ? null
-                      : Text('Vídeo não funciona, precisa trocar: ${person.refused.join(', ')}',
-                          style: const TextStyle(color: AppColors.neon)),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final id in person.songs.values)
+                        if (!_known.contains(id) && person.fresh[id] != null)
+                          Text('Música nova: ${_label(person.fresh[id])}',
+                              style: const TextStyle(color: AppColors.cyan)),
+                      if (person.refused.isNotEmpty)
+                        Text('Vídeo não funciona, precisa trocar: ${person.refused.join(', ')}',
+                            style: const TextStyle(color: AppColors.neon)),
+                    ],
+                  ),
                   trailing: Text(
                       person.ready ? '${person.songs.length} música(s)' : 'escolhendo...'),
                 ),
-              if (_testing) const Text('Testando os vídeos novos...'),
+              if (_testing) ...[
+                Text(_inserting,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 6),
+                const LinearProgressIndicator(),
+                const SizedBox(height: 6),
+              ],
               Wrap(
                 alignment: WrapAlignment.end,
                 spacing: 8,
