@@ -25,10 +25,14 @@ class OnlinePerson {
 }
 
 class NewSong {
-  NewSong(this.title, this.artist, this.category);
+  NewSong(this.title, this.artist, this.category, {this.ai, this.reason});
   final String title;
   final String artist;
   final String category;
+
+  /// Como está a IA: 'pendente', 'ok', 'falhou' ou null (sem IA).
+  final String? ai;
+  final String? reason;
 }
 
 /// A rodada aberta para escolha pelo celular.
@@ -82,7 +86,8 @@ class Online {
         }, fresh: {
           for (final song in ((person['novas'] ?? {}) as Map).entries)
             song.key as String: NewSong(song.value['titulo'] as String,
-                song.value['artista'] as String, song.value['categoria'] as String)
+                song.value['artista'] as String, song.value['categoria'] as String,
+                ai: song.value['ia'] as String?, reason: song.value['motivo'] as String?)
         }, refused: [
           for (final title in ((person['recusadas'] ?? {}) as Map).values) title as String
         ])

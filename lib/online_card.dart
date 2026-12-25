@@ -35,6 +35,22 @@ class _OnlineCardState extends State<OnlineCard> {
   String _inserting = '';
   // Vídeos que já estão no catálogo: o que não estiver é música nova.
   Set<String> _known = {};
+  // Desde quando se espera a IA organizar as músicas novas.
+  DateTime? _aiSince;
+
+  /// Há música nova que a IA ainda não organizou? Espera no máximo 90 segundos.
+  bool get _waitingAi {
+    final pending = _night?.people.any((person) =>
+            person.ready &&
+            person.songs.values.any((id) => person.fresh[id]?.ai == 'pendente')) ??
+        false;
+    if (!pending) {
+      _aiSince = null;
+      return false;
+    }
+    final since = _aiSince ??= DateTime.now();
+    return DateTime.now().difference(since) < const Duration(seconds: 90);
+  }
   // Muda a cada abrir ou fechar: respostas pedidas antes são ignoradas.
   int _version = 0;
 
@@ -221,7 +237,13 @@ class _OnlineCardState extends State<OnlineCard> {
                     children: [
                       for (final id in person.songs.values)
                         if (!_known.contains(id) && person.fresh[id] != null)
-                          Text('Música nova: ${_label(person.fresh[id])}',
+                          Text(
+                              switch (person.fresh[id]!.ai) {
+                                'pendente' => 'Música nova: a IA está organizando...',
+                                'falhou' => 'Música nova: ${_label(person.fresh[id])}. '
+                                    'A IA não respondeu (${person.fresh[id]!.reason}).',
+                                _ => 'Música nova: ${_label(person.fresh[id])}',
+                              },
                               style: const TextStyle(color: AppColors.cyan)),
                       if (person.refused.isNotEmpty)
                         Text('Vídeo não funciona, precisa trocar: ${person.refused.join(', ')}',
@@ -238,6 +260,11 @@ class _OnlineCardState extends State<OnlineCard> {
                 const LinearProgressIndicator(),
                 const SizedBox(height: 6),
               ],
+              if (!_testing && _waitingAi) ...[
+                const Text('Organizando as músicas novas com a IA...'),
+                const SizedBox(height: 6),
+                const LinearProgressIndicator(),
+              ],
               Wrap(
                 alignment: WrapAlignment.end,
                 spacing: 8,
@@ -246,7 +273,7 @@ class _OnlineCardState extends State<OnlineCard> {
                       onPressed: _busy ? null : _cancel,
                       child: const Text('Cancelar')),
                   FilledButton.icon(
-                      onPressed: _busy || _testing || night.readyCount == 0 ? null : _start,
+                      onPressed: _busy || _testing || _waitingAi || night.readyCount == 0 ? null : _start,
                       icon: const Icon(Icons.play_arrow),
                       label: const Text('Iniciar karaokê')),
                 ],

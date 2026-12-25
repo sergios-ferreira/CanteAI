@@ -139,11 +139,11 @@ void main() {
     await post('salvar', {...who, 'musicas': {'1': 'novaMusica1'}});
 
     var song = (await online.current())!.people.single.fresh['novaMusica1']!;
-    for (var i = 0; i < 50 && song.artist != 'Fulano'; i++) {
+    for (var i = 0; i < 50 && song.ai == 'pendente'; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       song = (await online.current())!.people.single.fresh['novaMusica1']!;
     }
-    expect((song.title, song.category), ('Canção Nova', 'Forró'));
+    expect((song.ai, song.title, song.category), ('ok', 'Canção Nova', 'Forró'));
 
     final after = (await online.reject(['novaMusica1']))!;
     expect(after.people.single.ready, isFalse);
