@@ -106,6 +106,9 @@ Future<bool> youtubeWorks() async {
   return false;
 }
 
+/// Como a música terminou: o vídeo chegou ao fim ou alguém encerrou antes.
+enum SongEnd { finished, quit }
+
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen({super.key, required this.video, this.singer, this.upNext, this.leader});
 
@@ -197,7 +200,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _onVideoReady();
     } else if (message == 'ended') {
       _finished = true;
-      Navigator.pop(context, true);
+      Navigator.pop(context, SongEnd.finished);
     } else if ('$message'.startsWith('error:')) {
       // Vídeo que o YouTube recusa já fica marcado para correção.
       _markBroken(true);
@@ -289,6 +292,36 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _togglePause() => _controller.executeScript(
       'player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo()');
 
+  /// Encerra antes do fim. Pergunta antes, para um clique sem querer não custar a nota.
+  Future<void> _quit() async {
+    if (_finished) return;
+    // Pausa: o vídeo não pode acabar com a pergunta aberta.
+    await _controller.executeScript('window.wasPlaying = player.getPlayerState() === 1;'
+        'player.pauseVideo()');
+    if (!mounted) return;
+    final quit = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Encerrar a música?'),
+        content: const Text('Quem não cantou até o fim leva uma nota baixa.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Continuar cantando')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true), child: const Text('Encerrar')),
+        ],
+      ),
+    );
+    if (!mounted || _finished) return;
+    if (quit == true) {
+      _finished = true;
+      Navigator.pop(context, SongEnd.quit);
+    } else {
+      await _controller.executeScript('if (window.wasPlaying) player.playVideo()');
+    }
+  }
+
   Future<void> _setFull(bool full) async {
     if (full == _full || !mounted) return;
     setState(() => _full = full);
@@ -308,31 +341,35 @@ class _PlayerScreenState extends State<PlayerScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Row(
         children: [
+          // Os botões quebram de linha em telas estreitas.
+          Expanded(
+            child: Wrap(spacing: 12, runSpacing: 8, children: [
           OutlinedButton.icon(
               onPressed: ready ? () => _seek(-10) : null,
               icon: const Icon(Icons.replay_10),
               label: const Text('Voltar 10s')),
-          const SizedBox(width: 12),
           FilledButton.icon(
               onPressed: ready ? _togglePause : null,
               icon: const Icon(Icons.play_arrow),
               label: const Text('Tocar / pausar')),
-          const SizedBox(width: 12),
           OutlinedButton.icon(
               onPressed: ready ? () => _seek(10) : null,
               icon: const Icon(Icons.forward_10),
               label: const Text('Avançar 10s')),
-          const SizedBox(width: 12),
           OutlinedButton.icon(
               onPressed: ready ? () => _setFull(true) : null,
               icon: const Icon(Icons.fullscreen),
               label: const Text('Tela cheia')),
-          const SizedBox(width: 12),
           OutlinedButton.icon(
               onPressed: () => _markBroken(!_broken),
               icon: Icon(_broken ? Icons.flag : Icons.flag_outlined),
               label: Text(_broken ? 'Marcado com problema' : 'Link com problema')),
-          const Spacer(),
+          OutlinedButton.icon(
+              onPressed: ready ? _quit : null,
+              icon: const Icon(Icons.stop),
+              label: const Text('Encerrar música')),
+            ]),
+          ),
           if (widget.upNext != null)
             Text(widget.upNext!, style: const TextStyle(fontSize: 18, color: Color(0xFF00E5FF))),
           if (widget.leader != null) ...[
@@ -387,11 +424,24 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       Positioned(
                         top: 16,
                         right: 16,
-                        child: IconButton.filledTonal(
-                          tooltip: 'Sair da tela cheia',
-                          iconSize: 32,
-                          onPressed: () => _setFull(false),
-                          icon: const Icon(Icons.fullscreen_exit),
+                        child: Row(
+                          children: [
+                            if (_started && _error == null) ...[
+                              IconButton.filledTonal(
+                                tooltip: 'Encerrar música',
+                                iconSize: 32,
+                                onPressed: _quit,
+                                icon: const Icon(Icons.stop),
+                              ),
+                              const SizedBox(width: 12),
+                            ],
+                            IconButton.filledTonal(
+                              tooltip: 'Sair da tela cheia',
+                              iconSize: 32,
+                              onPressed: () => _setFull(false),
+                              icon: const Icon(Icons.fullscreen_exit),
+                            ),
+                          ],
                         ),
                       ),
                   ],
