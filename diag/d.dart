@@ -6,7 +6,10 @@ $ErrorActionPreference = 'Stop'
 Wait-Process -Id $WaitFor -Timeout 60 -ErrorAction SilentlyContinue
 $stage = Join-Path (Split-Path $Zip) 'arquivos'
 try {
-    Expand-Archive -LiteralPath $Zip -DestinationPath $stage -Force
+    # Direto pelo .NET: o Expand-Archive falha quando o PowerShell 7 esta instalado junto.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($Zip, $stage)
     for ($i = 1; $i -le 10; $i++) {
         try {
             Copy-Item -Path (Join-Path $stage '*') -Destination $App -Recurse -Force
@@ -23,7 +26,7 @@ Start-Process -FilePath (Join-Path $App $Exe) -WorkingDirectory $App
 ''';
 
 Future<void> main() async {
-  for (final variant in ['cmd', 'cmd-normal', 'direct', 'direct-detached']) {
+  for (final variant in ['cmd']) {
     final root = await Directory.systemTemp.createTemp('canteai teste');
     final s = Platform.pathSeparator;
     final app = await Directory('${root.path}${s}app').create();
