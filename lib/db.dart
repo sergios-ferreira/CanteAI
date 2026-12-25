@@ -278,6 +278,34 @@ class Db {
     await _db.update('singers', {'active': 0}, where: 'id = ?', whereArgs: [singerId]);
   }
 
+  // --- Único Cantor ---
+
+  /// Nome de quem canta antes de se identificar no Placar.
+  static const unnamedSinger = 'Cantor';
+
+  /// Nota de uma música cantada fora do Placar (Início, busca ou fila): entra no
+  /// ranking de Único Cantor, no nome de quem estiver lá.
+  Future<void> addSoloScore(int videoId, int score) async {
+    final id = (await session('single'))['id'] as int;
+    if ((await singers(id)).isEmpty) await addSinger(id, unnamedSinger);
+    await addScore((await singers(id)).last['id'] as int, videoId, 1, score);
+  }
+
+  /// Quem se identifica depois leva as notas que estavam sem nome.
+  Future<void> claimSoloScores(int sessionId, String name) async {
+    final unnamed = (await singers(sessionId))
+        .where((s) => s['name'] == unnamedSinger)
+        .firstOrNull?['id'] as int?;
+    final wanted = name.trim().toLowerCase();
+    if (unnamed == null || wanted.isEmpty || wanted == unnamedSinger.toLowerCase()) return;
+    await addSinger(sessionId, name);
+    final owner = (await singers(sessionId))
+        .firstWhere((s) => (s['name'] as String).toLowerCase() == wanted)['id'] as int;
+    await _db.update('performances', {'singer_id': owner},
+        where: 'singer_id = ?', whereArgs: [unnamed]);
+    await _db.delete('singers', where: 'id = ?', whereArgs: [unnamed]);
+  }
+
   // --- Vários Cantores ---
 
   Future<void> setTotalRounds(int sessionId, int total) async {

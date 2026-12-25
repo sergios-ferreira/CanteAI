@@ -55,6 +55,8 @@ Future<void> sing(BuildContext context, DbRow video,
       .firstOrNull?['name'] as String?;
   final score = end == SongEnd.quit ? drawQuitScore() : drawScore(category, null, singer);
   // Grava antes de mostrar, para a nota não se perder se o app for fechado.
+  // Sem cantor definido, a nota vai para o ranking de Único Cantor.
+  if (singer == null) await Db.instance.addSoloScore(video['id'] as int, score);
   final note = await onScore?.call(score);
   await navigator.push<void>(MaterialPageRoute(
       builder: (_) => ResultScreen(score: score, singer: singer, note: note)));

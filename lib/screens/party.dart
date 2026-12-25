@@ -95,7 +95,11 @@ class _PartyScreenState extends State<PartyScreen> {
     if (session == null || _name.text.trim().isEmpty) return;
     // No solo existe só um cantor por vez.
     if (_solo) {
-      for (final s in _singers) {
+      // Notas de antes de digitar o nome passam para quem digitou.
+      await Db.instance.claimSoloScores(session['id'] as int, _name.text);
+      final wanted = _name.text.trim().toLowerCase();
+      for (final s in await Db.instance.singers(session['id'] as int)) {
+        if ((s['name'] as String).toLowerCase() == wanted) continue;
         await Db.instance.removeSinger(s['id'] as int);
       }
     }
