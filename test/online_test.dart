@@ -29,9 +29,9 @@ void main() {
 
     expect(await online.current(), isNull);
     await online.open(2);
-    // Outro computador não manda na rodada.
-    await expectLater(
-        Online(url: online.url, key: 'b' * 32).close(), throwsA(isA<Exception>()));
+    // Outro computador não manda na rodada: o dele é outro.
+    await Online(url: online.url, key: 'b' * 32).close();
+    expect(await online.current(), isNotNull);
 
     Future<Map<String, dynamic>> post(String action, Map<String, Object?> body) async =>
         jsonDecode((await http.post(Uri.parse('${online.url}/api/$action'),
@@ -144,6 +144,22 @@ void main() {
       song = (await online.current())!.people.single.fresh['novaMusica1']!;
     }
     expect((song.ai, song.title, song.category), ('ok', 'Canção Nova', 'Forró'));
+
+    // Outro computador tem a própria rodada e não mexe nesta.
+    final other = Online(url: online.url, key: 'b' * 32);
+    final second = (await other.open(2))!;
+    expect(second.id, isNot(night.id));
+    expect((await online.current())!.id, night.id);
+    expect((await other.current())!.id, second.id);
+    expect(online.roundUrl(night), endsWith('?r=${night.id}'));
+    Future<Object?> seen(String query) async => (jsonDecode(utf8
+            .decode((await http.get(Uri.parse('${online.url}/api/noite$query'))).bodyBytes))
+        as Map)['noite'];
+    expect(await seen('?r=${night.id}'), night.id);
+    expect(await seen('?r=${second.id}'), second.id);
+    await other.reject(['novaMusica1']);
+    expect((await online.current())!.people.single.ready, isTrue);
+    await other.close();
 
     final after = (await online.reject(['novaMusica1']))!;
     expect(after.people.single.ready, isFalse);

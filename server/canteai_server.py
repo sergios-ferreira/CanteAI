@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Servidor do CanteAí na VPS: entrega a página e guarda as escolhas da noite.
 
+Cada computador tem a sua rodada, e o QR Code leva o código dela (?r=...).
+
 Só usa a biblioteca padrão do Python. Sem banco de dados: um arquivo por dia,
 dados/AAAA-MM-DD.json.
 
@@ -8,7 +10,7 @@ dados/AAAA-MM-DD.json.
 """
 import argparse
 import datetime
-import hmac
+import hashlib
 import html
 import json
 import os
@@ -23,6 +25,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MAX_PEOPLE = 60
 MAX_BODY = 8192
+MAX_OPEN = 30        # rodadas abertas ao mesmo tempo
+MAX_NIGHTS_DAY = 200  # rodadas criadas por dia
 MAX_SEARCHES_DAY = 95   # o padrão gratuito do YouTube é 100 buscas por dia
 MAX_SEARCHES_PERSON = 10
 lock = threading.Lock()
@@ -196,13 +200,17 @@ def search(data, body):
         seen = stored(data, 'achados.json', {})
         seen.update({v['v']: v for v in found})
         write(data / 'achados.json', seen)
-        blocked = set(stored(data, 'bloqueados.json', []))
+        blocked = set(stored(data, owner_file(data, 'bloqueados', night.get('dono', '')), []))
     return {'videos': [v for v in found if v['v'] not in blocked]}
 
 
+def find_night(content, night_id):
+    return next((n for n in content['noites'] if n['id'] == night_id and n['aberta']), None)
+
+
 def find_person(content, body):
-    night = content['noites'][-1] if content['noites'] else None
-    if not night or not night['aberta'] or body.get('noite') != night['id']:
+    night = find_night(content, body.get('noite'))
+    if not night:
         raise Refused(409, 'Essa rodada já foi encerrada.')
     person = next((p for p in night['pessoas'] if p['id'] == body.get('pessoa')), None)
     if not person or person['senha'] != body.get('senha'):
@@ -255,31 +263,57 @@ def public(night):
     }
 
 
-def check_owner(data, key):
-    """A primeira chave que abrir uma rodada passa a ser a dona.
-
-    Para trocar de computador, apague dados/chave.txt.
-    """
+def owner_of(key):
+    """Identifica o computador sem guardar a chave dele."""
     if not 16 <= len(key) <= 100:
         raise Refused(403, 'Chave inválida.')
-    file = data / 'chave.txt'
-    if not file.exists():
-        file.write_text(key, encoding='utf-8')
-    if not hmac.compare_digest(file.read_text(encoding='utf-8').encode(), key.encode()):
-        raise Refused(403, 'Só o computador do karaokê pode fazer isso.')
+    return hashlib.sha256(key.encode()).hexdigest()[:16]
+
+
+def owner_file(data, name, owner):
+    """Músicas incluídas e bloqueadas são de cada computador.
+
+    O primeiro computador (dados/chave.txt, de antes) continua com os arquivos antigos.
+    """
+    first = data / 'chave.txt'
+    if first.exists() and owner == owner_of(first.read_text(encoding='utf-8').strip()):
+        return f'{name}.json'
+    return f'{name}-{owner}.json'
+
+
+def owner_night(content, owner):
+    return next((n for n in reversed(content['noites'])
+                 if n['aberta'] and n.get('dono') == owner), None)
+
+
+def shown_night(data, content, night_id, key):
+    """A rodada pedida: a do QR Code, a do computador que pergunta ou, sem
+    nenhum dos dois, a única aberta (ou a do primeiro computador)."""
+    if night_id:
+        return find_night(content, night_id)
+    if key:
+        return owner_night(content, owner_of(key))
+    opened = [n for n in content['noites'] if n['aberta']]
+    if len(opened) == 1:
+        return opened[0]
+    first = data / 'chave.txt'
+    return owner_night(content, owner_of(first.read_text(encoding='utf-8').strip())) \
+        if first.exists() else None
 
 
 def handle(data, action, body, key):
     file, content = latest(data)
-    night = content['noites'][-1] if content['noites'] else None
+
+    if action in ('abrir', 'fechar', 'recusar', 'acrescentar'):
+        owner = owner_of(key)
+        night = owner_night(content, owner)
 
     if action == 'recusar':
-        # Vídeo que não toca: sai da lista de todo mundo e quem pediu escolhe outro.
-        check_owner(data, key)
+        # Vídeo que não toca: sai da lista da rodada e quem pediu escolhe outro.
         videos = {v for v in body.get('videos', []) if isinstance(v, str) and len(v) == 11}
-        write(data / 'bloqueados.json',
-              sorted(videos | set(stored(data, 'bloqueados.json', []))))
-        if night and night['aberta']:
+        blocked = owner_file(data, 'bloqueados', owner)
+        write(data / blocked, sorted(videos | set(stored(data, blocked, []))))
+        if night:
             for person in night['pessoas']:
                 for slot, video in list(person['musicas'].items()):
                     if video not in videos:
@@ -293,8 +327,8 @@ def handle(data, action, body, key):
 
     if action == 'acrescentar':
         # Músicas novas que o aplicativo incluiu passam a aparecer como do app.
-        check_owner(data, key)
-        rows = stored(data, 'extras.json', [])
+        extras = owner_file(data, 'extras', owner)
+        rows = stored(data, extras, [])
         ids = {r[3] for r in rows}
         for row in body.get('musicas', []):
             if (isinstance(row, list) and len(row) == 4 and len(rows) < 3000
@@ -302,11 +336,10 @@ def handle(data, action, body, key):
                     and len(row[3]) == 11 and row[3] not in ids):
                 rows.append(row)
                 ids.add(row[3])
-        write(data / 'extras.json', rows)
+        write(data / extras, rows)
         return public(night)
 
     if action in ('abrir', 'fechar'):
-        check_owner(data, key)
         if night:
             night['aberta'] = False
             write(file, content)
@@ -316,15 +349,25 @@ def handle(data, action, body, key):
         if type(rounds) is not int or not 1 <= rounds <= 10:
             raise Refused(400, 'Rodadas: de 1 a 10.')
         today = data / f'{datetime.date.today().isoformat()}.json'
-        content = read(today) if today.exists() else {'noites': []}
+        if today.exists():
+            content = read(today)
+        else:  # virou o dia: as rodadas abertas há pouco continuam valendo
+            since = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+            content = {'noites': [n for n in content['noites']
+                                  if n['aberta'] and n.get('criada', '') >= since]}
+        if (sum(n['aberta'] for n in content['noites']) >= MAX_OPEN
+                or len(content['noites']) >= MAX_NIGHTS_DAY):
+            raise Refused(429, 'Muitas rodadas abertas. Tente mais tarde.')
         categories = [str(c)[:30] for c in body.get('categorias', [])][:60]
         night = {'id': secrets.token_hex(4), 'aberta': True, 'rodadas': rounds, 'pessoas': [],
-                 'categorias': categories}
+                 'categorias': categories, 'dono': owner,
+                 'criada': datetime.date.today().isoformat()}
         content['noites'].append(night)
         write(today, content)
         return public(night)
 
-    if not night or not night['aberta'] or body.get('noite') != night['id']:
+    night = find_night(content, body.get('noite'))
+    if not night:
         raise Refused(409, 'Essa rodada já foi encerrada.')
 
     if action == 'entrar':
@@ -350,7 +393,8 @@ def handle(data, action, body, key):
         if (not isinstance(songs, dict) or set(songs) != rounds
                 or not all(isinstance(v, str) and len(v) == 11 for v in songs.values())):
             raise Refused(400, f'Escolha as {night["rodadas"]} músicas antes de salvar.')
-        if set(songs.values()) & set(stored(data, 'bloqueados.json', [])):
+        blocked = owner_file(data, 'bloqueados', night.get('dono', ''))
+        if set(songs.values()) & set(stored(data, blocked, [])):
             raise Refused(409, 'Um desses vídeos não funciona. Escolha outro.')
         found = stored(data, 'achados.json', {})
         new = [found[v] for v in songs.values() if v in found]
@@ -390,14 +434,19 @@ def make_handler(data):
             try:
                 if path in ('/canteai', '/canteai/'):
                     self.reply(200, page(), 'text/html; charset=utf-8')
-                elif path == '/canteai/api/noite':
+                elif path in ('/canteai/api/noite', '/canteai/api/extras'):
+                    query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
                     with lock:
                         _, content = latest(data)
-                    self.reply(200, public(content['noites'][-1] if content['noites'] else None))
-                elif path == '/canteai/api/extras':
-                    with lock:
-                        self.reply(200, {'musicas': stored(data, 'extras.json', []),
-                                         'bloqueados': stored(data, 'bloqueados.json', [])})
+                        night = shown_night(data, content, query.get('r', [''])[0],
+                                            self.headers.get('X-Chave', ''))
+                        if path.endswith('noite'):
+                            self.reply(200, public(night))
+                        else:
+                            owner = night.get('dono', '') if night else ''
+                            self.reply(200, {
+                                'musicas': stored(data, owner_file(data, 'extras', owner), []),
+                                'bloqueados': stored(data, owner_file(data, 'bloqueados', owner), [])})
                 else:
                     raise Refused(404, 'Não existe.')
             except Refused as e:

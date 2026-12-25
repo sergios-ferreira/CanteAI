@@ -56,7 +56,10 @@ class Online {
   final String url;
   String? _key;
 
-  /// Identifica este computador; só ele abre e fecha rodadas.
+  /// Endereço do QR Code: quem ler fica nesta rodada.
+  String roundUrl(OnlineNight night) => '$url?r=${night.id}';
+
+  /// Identifica este computador; só ele controla as rodadas que criou.
   Future<String> _ownerKey() async {
     if (_key != null) return _key!;
     final file = File(p.join((await getApplicationSupportDirectory()).path, 'chave.txt'));
@@ -97,7 +100,9 @@ class Online {
   static const _wait = Duration(seconds: 8);
 
   Future<OnlineNight?> current() async =>
-      _parse(await http.get(Uri.parse('$url/api/noite')).timeout(_wait));
+      _parse(await http
+          .get(Uri.parse('$url/api/noite'), headers: {'X-Chave': await _ownerKey()})
+          .timeout(_wait));
 
   Future<OnlineNight?> _post(String action, Map<String, Object> body) async =>
       _parse(await http

@@ -223,7 +223,7 @@ class _OnlineCardState extends State<OnlineCard> {
               Center(
                 child: Container(
                   color: Colors.white,
-                  child: QrImageView(data: _online.url, size: 180),
+                  child: QrImageView(data: _online.roundUrl(night), size: 180),
                 ),
               ),
               for (final person in night.people)
