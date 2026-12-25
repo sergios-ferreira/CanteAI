@@ -7,6 +7,7 @@ import '../online_card.dart';
 import '../ranking_table.dart';
 import '../sing.dart';
 import '../turn.dart';
+import 'history.dart';
 import 'picker.dart';
 import 'round_summary.dart';
 
@@ -195,6 +196,9 @@ class _PartyScreenState extends State<PartyScreen> {
   Widget _songTile(int i) => ListTile(
         leading: CircleAvatar(child: Text('${i + 1}')),
         title: Text(_songs[i]['title'] as String, style: const TextStyle(fontSize: 20)),
+        subtitle: _songs[i]['sung_at'] == null
+            ? null
+            : Text(dateTimeText(_songs[i]['sung_at'] as String)),
         trailing: Text('${_songs[i]['score']}',
             style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
       );
@@ -423,7 +427,15 @@ class _PartyScreenState extends State<PartyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaled(child: Scaffold(
-      appBar: AppBar(title: const Text('Placar')),
+      appBar: AppBar(title: const Text('Placar'), actions: [
+        TextButton.icon(
+          onPressed: () => Navigator.push<void>(
+              context, MaterialPageRoute(builder: (_) => const HistoryScreen())),
+          icon: const Icon(Icons.history),
+          label: const Text('Histórico por data'),
+        ),
+        const SizedBox(width: 16),
+      ]),
       body: Row(
         children: [
           Expanded(

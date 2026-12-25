@@ -31,7 +31,7 @@ class Db {
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 20,
+        version: 21,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
@@ -41,6 +41,7 @@ class Db {
           await _addSeedSongs(db);
           if (repertoire != null) await _addRepertoire(db, repertoire);
           await _flagBrokenLinks(db);
+          await _addHistory(db);
         },
         onUpgrade: (db, from, to) async {
           if (from < 2) await _createGame(db);
@@ -62,6 +63,7 @@ class Db {
           if (from < 13) await _createTecnobrega(db);
           if (from < 14) await _flagBrokenLinks(db);
           if (from < 20 && repertoire != null) await _addRepertoire(db, repertoire);
+          if (from < 21) await _addHistory(db);
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
@@ -95,6 +97,41 @@ class Db {
         score INTEGER CHECK (score BETWEEN 0 AND 100)
       )''');
   }
+
+  /// Guarda quando cada nota saiu. O histórico é uma cópia à parte, que continua
+  /// depois de zerar o placar, tirar um cantor ou apagar uma música.
+  static Future<void> _addHistory(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(performances)');
+    if (!columns.any((c) => c['name'] == 'sung_at')) {
+      await db.execute('ALTER TABLE performances ADD COLUMN sung_at TEXT');
+    }
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS history (
+        id INTEGER PRIMARY KEY,
+        singer_id INTEGER NOT NULL,
+        singer TEXT NOT NULL,
+        title TEXT NOT NULL,
+        artist TEXT NOT NULL,
+        score INTEGER NOT NULL,
+        mode TEXT NOT NULL,
+        sung_at TEXT NOT NULL
+      )''');
+    const record = '''
+        UPDATE performances SET sung_at = datetime('now', 'localtime') WHERE id = NEW.id;
+        INSERT INTO history (singer_id, singer, title, artist, score, mode, sung_at)
+        SELECT s.id, s.name, COALESCE(v.title, 'Música apagada'), COALESCE(v.artist, ''),
+               NEW.score, g.mode, datetime('now', 'localtime')
+        FROM singers s JOIN sessions g ON g.id = s.session_id
+        LEFT JOIN videos v ON v.id = NEW.video_id
+        WHERE s.id = NEW.singer_id;''';
+    await db.execute('CREATE TRIGGER IF NOT EXISTS score_added AFTER INSERT ON performances '
+        'WHEN NEW.score IS NOT NULL BEGIN $record END');
+    await db.execute('CREATE TRIGGER IF NOT EXISTS score_given AFTER UPDATE OF score ON performances '
+        'WHEN OLD.score IS NULL AND NEW.score IS NOT NULL BEGIN $record END');
+  }
+
+  /// Todas as notas já dadas, da mais nova para a mais antiga.
+  Future<List<DbRow>> history() => _db.query('history', orderBy: 'sung_at DESC, id DESC');
 
   /// Com Vários Cantores, rodadas = quantas músicas cada pessoa canta.
   static Future<void> _addTotalRounds(Database db) => db
@@ -301,6 +338,8 @@ class Db {
     await addSinger(sessionId, name);
     final owner = (await singers(sessionId))
         .firstWhere((s) => (s['name'] as String).toLowerCase() == wanted)['id'] as int;
+    await _db.update('history', {'singer_id': owner, 'singer': name.trim()},
+        where: 'singer_id = ?', whereArgs: [unnamed]);
     await _db.update('performances', {'singer_id': owner},
         where: 'singer_id = ?', whereArgs: [unnamed]);
     await _db.delete('singers', where: 'id = ?', whereArgs: [unnamed]);
@@ -405,7 +444,7 @@ class Db {
 
   /// Ranking do Único Cantor: as músicas da própria pessoa, da maior nota para a menor.
   Future<List<DbRow>> songRanking(int singerId) => _db.rawQuery('''
-      SELECT COALESCE(v.title, 'Música apagada') AS title, p.score
+      SELECT COALESCE(v.title, 'Música apagada') AS title, p.score, p.sung_at
       FROM performances p LEFT JOIN videos v ON v.id = p.video_id
       WHERE p.singer_id = ? AND p.score IS NOT NULL
       ORDER BY p.score DESC, p.id''', [singerId]);

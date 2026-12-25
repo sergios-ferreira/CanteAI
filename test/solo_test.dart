@@ -16,11 +16,20 @@ void main() {
     expect(singer['name'], Db.unnamedSinger);
     expect([for (final s in await db.songRanking(singer['id'] as int)) s['score']], [90, 70]);
 
+    expect((await db.songRanking(singer['id'] as int)).first['sung_at'], isNotNull);
+
     // Ao digitar o nome, as notas vão junto, e as próximas entram nele.
     await db.claimSoloScores(session, 'Sérgio');
     await db.addSoloScore(videos[2]['id'] as int, 50);
     singer = (await db.singers(session)).single;
     expect(singer['name'], 'Sérgio');
     expect(await db.songRanking(singer['id'] as int), hasLength(3));
+
+    // O histórico guarda a data, leva o nome e continua depois de zerar.
+    await db.resetSinger(singer['id'] as int);
+    final history = await db.history();
+    expect([for (final h in history) h['score']], [50, 90, 70]);
+    expect({for (final h in history) h['singer']}, {'Sérgio'});
+    expect(history.first['sung_at'], matches(RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}')));
   });
 }
