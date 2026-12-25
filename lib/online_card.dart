@@ -84,7 +84,9 @@ class _OnlineCardState extends State<OnlineCard> {
     setState(() => _testing = true);
     final id = pending.first;
     try {
-      if (await checkVideo(id) == false) await _online.reject([id]);
+      if (await checkVideo(id) == false && await youtubeWorks()) {
+        await _online.reject([id]);
+      }
       _tested.add(id);
     } catch (_) {
       // A VPS não recebeu o aviso: testa de novo no próximo ciclo.

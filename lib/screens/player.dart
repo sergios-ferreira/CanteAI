@@ -94,6 +94,18 @@ Future<bool?> checkVideo(String youtubeId) async {
   }
 }
 
+// Músicas do catálogo que sabidamente tocam.
+const _controls = ['-1n_rHGiypE'];
+
+/// Só condena um vídeo se o YouTube estiver tocando os outros neste computador:
+/// quando ele recusa tudo (bloqueio da rede, por exemplo), o problema não é o vídeo.
+Future<bool> youtubeWorks() async {
+  for (final id in _controls) {
+    if (await checkVideo(id) == true) return true;
+  }
+  return false;
+}
+
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen({super.key, required this.video, this.singer, this.upNext, this.leader});
 
@@ -191,7 +203,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _markBroken(true);
       if (const ['error:100', 'error:101', 'error:150'].contains(message)) {
         // Sai também da lista do celular. Sem internet ou sem rodada, deixa pra lá.
-        Online().reject([widget.video['youtube_id'] as String]).then((_) {}, onError: (_) {});
+        final id = widget.video['youtube_id'] as String;
+        youtubeWorks().then((works) async {
+          if (works) await Online().reject([id]);
+        }).catchError((_) {});
       }
       _setFull(false);
       setState(() => _error =

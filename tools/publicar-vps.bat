@@ -21,7 +21,7 @@ for %%E in ("C:\Workspace_Pessoal\CanteAI\lib\.env" "C:\Workspace_Pessoal\CanteA
 )
 echo.>> chaves.tmp
 copy /b chaves.tmp+publicar-vps.sh envio.tmp >nul
-ssh %ALVO% "bash -s" < envio.tmp > publicar-resultado.txt 2>&1
+ssh %ALVO% "tr -d '\r' | bash -s" < envio.tmp > publicar-resultado.txt 2>&1
 del chaves.tmp envio.tmp
 echo.
 type publicar-resultado.txt

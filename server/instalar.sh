@@ -37,6 +37,7 @@ chmod 600 "$APP/chaves.env"
 for nome in YOUTUBE_API_KEY NVIDIA_API_KEY NVIDIA_MODEL; do
   valor="${!nome:-}"
   valor="${valor%$'\r'}"
+  valor="${valor//[\"\' ]/}"
   if [ -n "$valor" ]; then
     sed -i "/^$nome=/d" "$APP/chaves.env"
     echo "$nome=$valor" >> "$APP/chaves.env"
