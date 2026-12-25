@@ -30,6 +30,18 @@ ARQUIVO
 chmod 755 "$APP"
 chmod 644 "$APP/canteai_server.py" "$APP/index.html"
 chown -R canteai: "$APP/dados"
+# Chaves da busca: vêm junto no envio (lidas do .env de quem publica). Sem elas,
+# ficam as que já estavam.
+touch "$APP/chaves.env"
+chmod 600 "$APP/chaves.env"
+for nome in YOUTUBE_API_KEY NVIDIA_API_KEY NVIDIA_MODEL; do
+  valor="${!nome:-}"
+  valor="${valor%$'\r'}"
+  if [ -n "$valor" ]; then
+    sed -i "/^$nome=/d" "$APP/chaves.env"
+    echo "$nome=$valor" >> "$APP/chaves.env"
+  fi
+done
 chmod 750 "$APP/dados"
 
 # 3. Servico que liga sozinho.
@@ -40,6 +52,7 @@ After=network.target
 
 [Service]
 User=canteai
+EnvironmentFile=-$APP/chaves.env
 ExecStart=/usr/bin/python3 $APP/canteai_server.py --host 127.0.0.1 --porta $PORTA --dados $APP/dados
 Restart=always
 NoNewPrivileges=true
@@ -60,7 +73,7 @@ if ! grep -q "location = /canteai" "$SITE"; then
   cp -p "$SITE" "$COPIA"
   cat > /etc/nginx/canteai.inc <<INC
 location = /canteai { proxy_pass http://127.0.0.1:$PORTA; proxy_set_header Host \$host; }
-location ^~ /canteai/ { proxy_pass http://127.0.0.1:$PORTA; proxy_set_header Host \$host; client_max_body_size 8k; }
+location ^~ /canteai/ { proxy_pass http://127.0.0.1:$PORTA; proxy_set_header Host \$host; client_max_body_size 16k; }
 INC
   sed -i -E "/^[[:space:]]*server_name[^#;]*[[:space:]]$DOMINIO([[:space:]]|;)/a\\    include /etc/nginx/canteai.inc; # location = /canteai" "$SITE"
   if ! nginx -t 2>/tmp/canteai-nginx.txt; then
@@ -76,6 +89,8 @@ fi
 sleep 2
 echo "Pagina: $(status /canteai)"
 echo "Rodada: $(status /canteai/api/noite)"
+grep -q "^YOUTUBE_API_KEY=" "$APP/chaves.env" && echo "Busca no YouTube: ligada" || echo "Busca no YouTube: desligada (sem YOUTUBE_API_KEY)"
+grep -q "^NVIDIA_API_KEY=" "$APP/chaves.env" && echo "IA: ligada" || echo "IA: desligada (sem NVIDIA_API_KEY)"
 echo "Fea antes: $FEA_ANTES  depois: $(status /fea/)"
 [ "$(status /canteai/api/noite)" = 200 ] || { journalctl -u canteai -n 15 --no-pager; echo "ERRO: o servico nao respondeu."; exit 1; }
 echo "---PUBLICADO---"

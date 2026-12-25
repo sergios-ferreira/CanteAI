@@ -418,6 +418,21 @@ class Db {
     }
   }
 
+  /// Inclui uma música escolhida no YouTube, criando a categoria se não houver.
+  Future<int> addSong(String category, String title, String artist, String youtubeId) async {
+    final found = (await categories())
+        .where((c) => (c['name'] as String).toLowerCase() == category.toLowerCase())
+        .firstOrNull;
+    final categoryId =
+        found?['id'] as int? ?? await _db.insert('categories', {'name': category});
+    return _db.insert('videos', {
+      'category_id': categoryId,
+      'title': title.toUpperCase(),
+      'artist': artist.toUpperCase(),
+      'youtube_id': youtubeId,
+    });
+  }
+
   Future<List<DbRow>> categories() => _db.query('categories', orderBy: 'name');
   /// Com [playable], ficam de fora as marcadas com problema (só o Gerenciar as mostra).
   Future<List<DbRow>> videos({bool playable = false}) =>

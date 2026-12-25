@@ -78,4 +78,76 @@ void main() {
     }
     expect(order, ['1 Ana', '1 Sérgio', '2 Ana', '2 Sérgio']);
   });
+
+  test('música do YouTube entra no catálogo com categoria nova', () async {
+    await Db.open(path: inMemoryDatabasePath);
+    addTearDown(Db.instance.close);
+    final db = Db.instance;
+    final session = (await db.session('multi'))['id'] as int;
+    final night = OnlineNight('abcd1234', 1, [
+      OnlinePerson('Ana', true, {1: 'novaMusica1'},
+          fresh: {'novaMusica1': NewSong('Canção Nova', 'Fulano', 'Categoria Inédita')}),
+    ]);
+    final added = <List<String>>[];
+    expect(await importNight(db, session, night, added: added.add), 1);
+    expect(added, [
+      ['Categoria Inédita', 'CANÇÃO NOVA', 'FULANO', 'novaMusica1']
+    ]);
+    expect((await db.categories()).map((c) => c['name']), contains('Categoria Inédita'));
+    final turn = (await db.nextTurn(session))!;
+    expect(turn['title'], 'CANÇÃO NOVA');
+  });
+
+  test('servidor busca no YouTube, organiza e bloqueia o que não toca', () async {
+    final python = Platform.isWindows ? 'python' : 'python3';
+    final folder = await Directory.systemTemp.createTemp('canteai');
+    Future<(Process, String)> start(List<String> args, [Map<String, String>? env]) async {
+      final process = await Process.start(python, args, environment: env);
+      addTearDown(() async {
+        process.kill();
+        await process.exitCode;
+      });
+      return (
+        process,
+        await process.stdout.transform(utf8.decoder).transform(const LineSplitter()).first
+      );
+    }
+
+    addTearDown(() => folder.delete(recursive: true));
+    final (_, fake) = await start(['test/fake_apis.py']);
+    final (_, port) = await start([
+      'server/canteai_server.py', '--porta', '0', '--host', '127.0.0.1', '--dados', folder.path,
+    ], {
+      'YOUTUBE_API_KEY': 'x',
+      'NVIDIA_API_KEY': 'x',
+      'CANTEAI_YOUTUBE_API': 'http://127.0.0.1:$fake',
+      'CANTEAI_NVIDIA_API': 'http://127.0.0.1:$fake',
+      'PYTHONUTF8': '1',
+    });
+    final online = Online(url: 'http://127.0.0.1:$port/canteai', key: 'a' * 32);
+    Future<Map<String, dynamic>> post(String action, Map<String, Object?> body) async =>
+        jsonDecode(utf8.decode((await http.post(Uri.parse('${online.url}/api/$action'),
+                body: jsonEncode(body)))
+            .bodyBytes)) as Map<String, dynamic>;
+
+    final night = (await online.open(1, ['Forró']))!;
+    final me = await post('entrar', {'noite': night.id, 'nome': 'Ana'});
+    final who = {'noite': night.id, 'pessoa': me['pessoa'], 'senha': me['senha']};
+    final found = await post('buscar', {...who, 'q': 'canção nova'});
+    // Só os que se dizem karaokê e deixam tocar fora do YouTube.
+    expect([for (final v in found['videos'] as List) v['v']], ['novaMusica1', 'ruimDeTocar']);
+    await post('salvar', {...who, 'musicas': {'1': 'novaMusica1'}});
+
+    var song = (await online.current())!.people.single.fresh['novaMusica1']!;
+    for (var i = 0; i < 50 && song.artist != 'Fulano'; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      song = (await online.current())!.people.single.fresh['novaMusica1']!;
+    }
+    expect((song.title, song.category), ('Canção Nova', 'Forró'));
+
+    final after = (await online.reject(['novaMusica1']))!;
+    expect(after.people.single.ready, isFalse);
+    expect(after.people.single.refused, hasLength(1));
+    expect((await post('salvar', {...who, 'musicas': {'1': 'novaMusica1'}}))['erro'], isNotNull);
+  });
 }

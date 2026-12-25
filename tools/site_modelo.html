@@ -39,6 +39,11 @@ span{font-size:13px;color:#b4abc2}
 #aviso{padding:6px 0 0;color:#00e5ff}
 .escolhendo li{cursor:pointer}
 li[data-rodada]{outline:2px solid #00e5ff}
+#youtube{padding:0 16px 24px;text-align:center}
+#fora{padding-left:0;padding-right:0;text-align:left}
+#fora li{cursor:pointer}
+#youtube h2{font:800 17px Figtree;text-align:left;margin:12px 0 2px}
+#youtube small{display:block;text-align:left;color:#00e5ff}
 </style>
 </head>
 <body>
@@ -62,6 +67,14 @@ li[data-rodada]{outline:2px solid #00e5ff}
 <main class="wrap">
   <p id="total" aria-live="polite"></p>
   <ul id="lista"></ul>
+  <section id="youtube" hidden>
+    <button class="btn" id="buscar" type="button">Não achou? Buscar no YouTube</button>
+    <div id="mais-youtube" hidden>
+      <h2>Mais no YouTube</h2>
+      <small>Músicas novas, ainda não testadas.</small>
+      <ul id="fora"></ul>
+    </div>
+  </section>
   <div id="fim"></div>
 </main>
 <script type="application/json" id="dados">__MUSICAS__</script>
@@ -72,9 +85,7 @@ const musicas = JSON.parse(document.getElementById('dados').textContent)
 const el = id => document.getElementById(id);
 let categoria = '', achadas = [], mostradas = 0;
 
-function mais() {
-  const bloco = document.createDocumentFragment();
-  for (const m of achadas.slice(mostradas, mostradas + 60)) {
+function cartao(m, linha) {
     const li = document.createElement('li'), img = new Image(), div = document.createElement('div');
     img.loading = 'lazy';
     img.alt = '';
@@ -83,14 +94,18 @@ function mais() {
     img.src = 'https://i.ytimg.com/vi/' + m.v + '/mqdefault.jpg';
     const titulo = document.createElement('b'), sub = document.createElement('span');
     titulo.textContent = m.t;
-    sub.textContent = m.a + ' · ' + m.c;
+    sub.textContent = linha;
     div.append(titulo, sub);
     li.append(img, div);
     li.dataset.v = m.v;
     li.onclick = () => escolher(m.v);
     marcar(li);
-    bloco.append(li);
-  }
+    return li;
+}
+
+function mais() {
+  const bloco = document.createDocumentFragment();
+  for (const m of achadas.slice(mostradas, mostradas + 60)) bloco.append(cartao(m, m.a + ' · ' + m.c));
   mostradas += 60;
   el('lista').append(bloco);
 }
@@ -102,29 +117,44 @@ function filtrar() {
   el('lista').textContent = '';
   mostradas = 0;
   mais();
+  el('mais-youtube').hidden = true;
+  el('fora').textContent = '';
+  oferecer();
 }
 
-for (const nome of ['', ...[...new Set(musicas.map(m => m.c))].sort((a, b) => a.localeCompare(b))]) {
-  const botao = document.createElement('button');
-  botao.textContent = nome || 'Todas';
-  botao.setAttribute('aria-pressed', nome === categoria);
-  botao.onclick = () => {
-    categoria = nome;
-    for (const b of el('categorias').children) b.setAttribute('aria-pressed', b === botao);
-    scrollTo(0, 0);
-    filtrar();
-  };
-  el('categorias').append(botao);
+// A busca de fora só existe para quem está na rodada, e só pelo botão:
+// cada toque gasta uma das buscas do dia.
+function oferecer() {
+  el('youtube').hidden = !(noite && eu && temBusca && el('busca').value.trim().length >= 3);
 }
+
+function categorias() {
+  el('categorias').textContent = '';
+  for (const nome of ['', ...[...new Set(musicas.map(m => m.c))].sort((a, b) => a.localeCompare(b))]) {
+    const botao = document.createElement('button');
+    botao.textContent = nome || 'Todas';
+    botao.setAttribute('aria-pressed', nome === categoria);
+    botao.onclick = () => {
+      categoria = nome;
+      for (const b of el('categorias').children) b.setAttribute('aria-pressed', b === botao);
+      scrollTo(0, 0);
+      filtrar();
+    };
+    el('categorias').append(botao);
+  }
+}
+categorias();
 el('busca').oninput = filtrar;
 
 // --- Rodada aberta pelo aplicativo ---
 // Sem o servidor (ou sem rodada aberta), a página é só a lista.
 const porId = new Map(musicas.map(m => [m.v, m]));
-let noite = null, rodadas = 0, eu = null, escolhas = {}, vaga = 1;
+let noite = null, rodadas = 0, eu = null, escolhas = {}, vaga = 1, temBusca = false;
+// Escolhidas no YouTube: guarda o título para mostrar nas rodadas.
+let externas = {};
 
 const guardar = () => {
-  try { localStorage.setItem('canteai', JSON.stringify({noite, eu, escolhas})); } catch (_) {}
+  try { localStorage.setItem('canteai', JSON.stringify({noite, eu, escolhas, externas})); } catch (_) {}
 };
 const lembrar = () => {
   try { return JSON.parse(localStorage.getItem('canteai')) || {}; } catch (_) { return {}; }
@@ -156,7 +186,7 @@ function desenhar() {
     : 'Rodada ' + codigo + ' aberta! Entre para escolher as suas músicas.';
   el('vagas').textContent = '';
   for (let r = 1; r <= rodadas && eu; r++) {
-    const b = document.createElement('button'), m = porId.get(escolhas[r]);
+    const b = document.createElement('button'), m = porId.get(escolhas[r]) || externas[escolhas[r]];
     b.type = 'button';
     b.textContent = r + 'ª: ' + (m ? m.t : 'escolher');
     b.setAttribute('aria-pressed', r === vaga);
@@ -167,7 +197,8 @@ function desenhar() {
   el('salvar').disabled = feitas < rodadas;
   el('salvar').textContent = feitas < rodadas
     ? 'Escolhidas ' + feitas + ' de ' + rodadas : 'Salvar minhas músicas';
-  for (const li of el('lista').children) marcar(li);
+  for (const li of [...el('lista').children, ...el('fora').children]) marcar(li);
+  oferecer();
 }
 
 function escolher(v) {
@@ -189,21 +220,83 @@ async function conferir() {
   let estado;
   try { estado = await api('noite'); } catch (_) { return; }
   const nova = estado.aberta ? estado.noite : null;
-  if (nova === noite) return;
+  temBusca = !!estado.busca;
+  if (nova === noite) { recusadas(estado); return; }
   const antes = lembrar(), mesma = nova && antes.noite === nova;
   const encerrou = noite && !nova;
   noite = nova;
   rodadas = estado.rodadas || 0;
   eu = mesma ? antes.eu : null;
   escolhas = mesma ? antes.escolhas : {};
+  externas = mesma && antes.externas || {};
   vaga = 1;
   el('aviso').textContent = '';
   desenhar();
+  recusadas(estado);
   if (encerrou) {
     el('rodada').hidden = false;
     el('entrar').hidden = true;
     el('chamada').textContent = 'Rodada encerrada. Agora é cantar!';
   }
+}
+
+// O computador testou e o vídeo não toca: libera a vaga e pede outro.
+function recusadas(estado) {
+  const minha = eu && (estado.pessoas || []).find(p => p.id === eu.pessoa);
+  const ruins = minha ? Object.keys(minha.recusadas || {}) : [];
+  const saem = Object.keys(escolhas).filter(r => ruins.includes(escolhas[r]));
+  if (!saem.length) return;
+  const nomes = saem.map(r => (porId.get(escolhas[r]) || externas[escolhas[r]] || {}).t).filter(Boolean);
+  for (const r of saem) delete escolhas[r];
+  vaga = +saem[0];
+  for (const li of [...el('fora').children]) if (ruins.includes(li.dataset.v)) li.remove();
+  el('aviso').textContent = 'Esse vídeo não funciona: ' + nomes.join(', ') + '. Escolha outro e salve.';
+  guardar();
+  desenhar();
+  carregarExtras();
+}
+
+el('buscar').onclick = async () => {
+  const termo = el('busca').value.trim();
+  el('buscar').disabled = true;
+  el('buscar').textContent = 'Buscando...';
+  try {
+    const {videos} = await api('buscar', {noite, pessoa: eu.pessoa, senha: eu.senha, q: termo});
+    if (el('busca').value.trim() !== termo) return;
+    const novos = videos.filter(v => !porId.has(v.v));
+    el('fora').textContent = '';
+    for (const v of novos) {
+      externas[v.v] = {v: v.v, t: v.t, a: v.canal};
+      el('fora').append(cartao(externas[v.v], v.canal));
+    }
+    el('mais-youtube').hidden = false;
+    if (!novos.length) el('fora').textContent = 'Nada novo no YouTube para essa busca.';
+  } catch (erro) {
+    el('aviso').textContent = erro.message;
+    scrollTo(0, 0);
+  } finally {
+    el('buscar').disabled = false;
+    el('buscar').textContent = 'Não achou? Buscar no YouTube';
+  }
+};
+
+// Músicas que o computador incluiu depois desta página, e as que não tocam.
+async function carregarExtras() {
+  let extras;
+  try { extras = await api('extras'); } catch (_) { return; }
+  let mudou = false;
+  for (const [c, t, a, v] of extras.musicas) {
+    if (porId.has(v)) continue;
+    const m = {c, t, a, v, k: simples(t + ' ' + a + ' ' + c)};
+    musicas.push(m);
+    porId.set(v, m);
+    mudou = true;
+  }
+  for (const v of extras.bloqueados) {
+    const i = musicas.findIndex(m => m.v === v);
+    if (i >= 0) { musicas.splice(i, 1); porId.delete(v); mudou = true; }
+  }
+  if (mudou) { categorias(); filtrar(); }
 }
 
 el('entrar').onsubmit = async e => {
@@ -226,6 +319,7 @@ el('salvar').onclick = async () => {
 
 conferir();
 setInterval(conferir, 8000);
+carregarExtras();
 // As próximas entram antes de chegar no fim, sem botão de página.
 new IntersectionObserver(e => { if (e[0].isIntersecting && mostradas < achadas.length) mais(); },
   {rootMargin: '1500px'}).observe(el('fim'));

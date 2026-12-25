@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:canteai/broken_links.dart';
 import 'package:canteai/db.dart';
 import 'package:canteai/main.dart';
+import 'package:canteai/screens/player.dart';
 import 'package:canteai/screens/result.dart';
 import 'package:canteai/screens/round_summary.dart';
 import 'package:canteai/video_card.dart';
@@ -157,5 +159,13 @@ void main() {
       navigator.pop();
       await settle();
     }
+  });
+
+  // Só informa no log: depende do YouTube, que pode barrar o computador do CI.
+  testWidgets('teste escondido de vídeo', (tester) async {
+    await tester.runAsync(() async {
+      debugPrint('TESTE-VIDEO bom: ${await checkVideo('-1n_rHGiypE')}');
+      debugPrint('TESTE-VIDEO bloqueado: ${await checkVideo(brokenLinks.first)}');
+    });
   });
 }

@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import 'db.dart';
 import 'online.dart';
+import 'screens/player.dart';
 import 'theme.dart';
 
 /// Em Vários Cantores: abre a escolha pelo celular e acompanha quem terminou.
@@ -27,6 +28,9 @@ class _OnlineCardState extends State<OnlineCard> {
   Timer? _timer;
   String? _message;
   bool _busy = false;
+  // Vídeos novos já testados, e se há um teste em andamento.
+  final _tested = <String>{};
+  bool _testing = false;
   // Muda a cada abrir ou fechar: respostas pedidas antes são ignoradas.
   int _version = 0;
 
@@ -57,10 +61,35 @@ class _OnlineCardState extends State<OnlineCard> {
     final version = _version;
     try {
       final night = await _online.current();
-      if (mounted && version == _version) setState(() => _show(night));
+      if (mounted && version == _version) {
+        setState(() => _show(night));
+        _test();
+      }
     } catch (_) {
       // Sem internet por um instante: tenta de novo no próximo ciclo.
     }
+  }
+
+  /// Testa os vídeos vindos do YouTube enquanto os outros ainda escolhem.
+  Future<void> _test() async {
+    final night = _night;
+    if (night == null || _testing) return;
+    final known = {for (final v in await Db.instance.videos()) v['youtube_id'] as String};
+    final pending = [
+      for (final person in night.people)
+        for (final id in person.songs.values)
+          if (!known.contains(id) && !_tested.contains(id)) id
+    ];
+    if (pending.isEmpty || _testing || !mounted) return;
+    setState(() => _testing = true);
+    final id = pending.first;
+    try {
+      if (await checkVideo(id) == false) await _online.reject([id]);
+      _tested.add(id);
+    } catch (_) {
+      // A VPS não recebeu o aviso: testa de novo no próximo ciclo.
+    }
+    if (mounted) setState(() => _testing = false);
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -80,7 +109,11 @@ class _OnlineCardState extends State<OnlineCard> {
     if (mounted) setState(() => _busy = false);
   }
 
-  Future<void> _open() => _run(() async => _show(await _online.open(widget.rounds)));
+  Future<void> _open() => _run(() async {
+        final categories = await Db.instance.categories();
+        _show(await _online.open(
+            widget.rounds, [for (final c in categories) c['name'] as String]));
+      });
 
   Future<void> _cancel() => _run(() async {
         await _online.close();
@@ -111,7 +144,13 @@ class _OnlineCardState extends State<OnlineCard> {
       // Pega a última versão antes de fechar.
       final last = await _online.current();
       if (last == null) throw Exception('Essa rodada já foi encerrada.');
-      added = await importNight(Db.instance, widget.sessionId, last);
+      final fresh = <List<String>>[];
+      added = await importNight(Db.instance, widget.sessionId, last, added: fresh.add);
+      try {
+        await _online.share(fresh);
+      } catch (_) {
+        // As músicas já estão no app; o celular só não as mostra como do app.
+      }
       await _online.close();
       _show(null);
       _message = '$added música(s) entraram no jogo.';
@@ -157,9 +196,14 @@ class _OnlineCardState extends State<OnlineCard> {
                   leading: Icon(person.ready ? Icons.check_circle : Icons.hourglass_top,
                       color: person.ready ? AppColors.cyan : AppColors.muted),
                   title: Text(person.name, style: const TextStyle(fontSize: 18)),
+                  subtitle: person.refused.isEmpty
+                      ? null
+                      : Text('Vídeo não funciona, precisa trocar: ${person.refused.join(', ')}',
+                          style: const TextStyle(color: AppColors.neon)),
                   trailing: Text(
                       person.ready ? '${person.songs.length} música(s)' : 'escolhendo...'),
                 ),
+              if (_testing) const Text('Testando os vídeos novos...'),
               Wrap(
                 alignment: WrapAlignment.end,
                 spacing: 8,
@@ -168,7 +212,7 @@ class _OnlineCardState extends State<OnlineCard> {
                       onPressed: _busy ? null : _cancel,
                       child: const Text('Cancelar')),
                   FilledButton.icon(
-                      onPressed: _busy || night.readyCount == 0 ? null : _start,
+                      onPressed: _busy || _testing || night.readyCount == 0 ? null : _start,
                       icon: const Icon(Icons.play_arrow),
                       label: const Text('Iniciar karaokê')),
                 ],

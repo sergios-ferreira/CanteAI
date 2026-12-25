@@ -10,6 +10,7 @@ import 'package:webview_windows/webview_windows.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../db.dart';
+import '../online.dart';
 import '../theme.dart';
 
 /// O YouTube recusa páginas sem origem (erro 153), então a página é servida
@@ -27,6 +28,8 @@ const _page = '''
   const send = (m) => window.chrome.webview.postMessage(m);
   // O vídeo fica parado até o app terminar a contagem e chamar start().
   let ready = false, wanted = false;
+  // Teste de vídeo novo: toca mudo, só para saber se o YouTube deixa.
+  const teste = new URLSearchParams(location.search).has('teste');
   function start() {
     wanted = true;
     if (ready) window.player.playVideo();
@@ -39,15 +42,57 @@ const _page = '''
         onReady: () => {
           ready = true;
           send('ready');
+          if (teste) { window.player.mute(); wanted = true; }
           if (wanted) window.player.playVideo();
         },
-        onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) send('ended'); },
+        onStateChange: (e) => {
+          if (e.data === YT.PlayerState.PLAYING) send('playing');
+          if (e.data === YT.PlayerState.ENDED) send('ended');
+        },
         onError: (e) => send('error:' + e.data)
       }
     });
   }
 </script>
 ''';
+
+/// Grava a página do player onde o host virtual alcança.
+Future<Directory> _playerFolder() async {
+  final dir = Directory(p.join((await getApplicationSupportDirectory()).path, 'player'));
+  await dir.create(recursive: true);
+  await File(p.join(dir.path, 'player.html')).writeAsString(_page);
+  return dir;
+}
+
+/// O YouTube recusa este vídeo dentro do app? [false] se recusou, [true] se
+/// tocou, null se não deu para saber (sem internet, demora): aí ele não é barrado.
+Future<bool?> checkVideo(String youtubeId) async {
+  final controller = WebviewController();
+  StreamSubscription<dynamic>? messages;
+  try {
+    final dir = await _playerFolder();
+    await controller.initialize();
+    await controller.setPopupWindowPolicy(WebviewPopupWindowPolicy.deny);
+    await controller.addVirtualHostNameMapping(
+        _host, dir.path, WebviewHostResourceAccessKind.allow);
+    final result = Completer<bool?>();
+    messages = controller.webMessage.listen((message) {
+      if (result.isCompleted) return;
+      if (message == 'playing') result.complete(true);
+      // 100: saiu do ar; 101 e 150: o dono não deixa tocar fora do YouTube.
+      if (const ['error:100', 'error:101', 'error:150'].contains(message)) {
+        result.complete(false);
+      }
+    });
+    await controller.loadUrl('https://$_host/player.html?v=$youtubeId&teste=1');
+    return await result.future.timeout(const Duration(seconds: 15), onTimeout: () => null);
+  } catch (_) {
+    return null;
+  } finally {
+    await messages?.cancel();
+    await controller.dispose();
+  }
+}
 
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen({super.key, required this.video, this.singer, this.upNext, this.leader});
@@ -115,9 +160,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   Future<void> _start() async {
     try {
-      final dir = Directory(p.join((await getApplicationSupportDirectory()).path, 'player'));
-      await dir.create(recursive: true);
-      await File(p.join(dir.path, 'player.html')).writeAsString(_page);
+      final dir = await _playerFolder();
 
       await _controller.initialize();
       await _controller.setPopupWindowPolicy(WebviewPopupWindowPolicy.deny);
@@ -146,6 +189,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
     } else if ('$message'.startsWith('error:')) {
       // Vídeo que o YouTube recusa já fica marcado para correção.
       _markBroken(true);
+      if (const ['error:100', 'error:101', 'error:150'].contains(message)) {
+        // Sai também da lista do celular. Sem internet ou sem rodada, deixa pra lá.
+        Online().reject([widget.video['youtube_id'] as String]).then((_) {}, onError: (_) {});
+      }
       _setFull(false);
       setState(() => _error =
           'O YouTube não deixou tocar este vídeo ($message). Tente outro link da mesma música.');

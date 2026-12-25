@@ -11,10 +11,24 @@ import 'screens/song_list.dart';
 
 /// Quem entrou pelo celular. [songs] é rodada (a partir de 1) → ID do vídeo.
 class OnlinePerson {
-  OnlinePerson(this.name, this.ready, this.songs);
+  OnlinePerson(this.name, this.ready, this.songs,
+      {this.fresh = const {}, this.refused = const []});
   final String name;
   final bool ready;
   final Map<int, String> songs;
+
+  /// Escolhidas no YouTube, que talvez ainda não estejam no catálogo.
+  final Map<String, NewSong> fresh;
+
+  /// Títulos que não tocaram e a pessoa precisa trocar.
+  final List<String> refused;
+}
+
+class NewSong {
+  NewSong(this.title, this.artist, this.category);
+  final String title;
+  final String artist;
+  final String category;
 }
 
 /// A rodada aberta para escolha pelo celular.
@@ -65,7 +79,13 @@ class Online {
         OnlinePerson(person['nome'] as String, person['pronto'] as bool, {
           for (final song in (person['musicas'] as Map).entries)
             int.parse(song.key as String): song.value as String
-        })
+        }, fresh: {
+          for (final song in ((person['novas'] ?? {}) as Map).entries)
+            song.key as String: NewSong(song.value['titulo'] as String,
+                song.value['artista'] as String, song.value['categoria'] as String)
+        }, refused: [
+          for (final title in ((person['recusadas'] ?? {}) as Map).values) title as String
+        ])
     ]);
   }
 
@@ -80,31 +100,51 @@ class Online {
               headers: {'X-Chave': await _ownerKey()}, body: jsonEncode(body))
           .timeout(_wait));
 
-  Future<OnlineNight?> open(int rounds) => _post('abrir', {'rodadas': rounds});
+  Future<OnlineNight?> open(int rounds, [List<String> categories = const []]) =>
+      _post('abrir', {'rodadas': rounds, 'categorias': categories});
+
+  /// Vídeos que não tocam: saem da lista do celular e quem pediu escolhe outro.
+  Future<OnlineNight?> reject(List<String> videos) => _post('recusar', {'videos': videos});
+
+  /// Músicas novas do catálogo, para o celular mostrar como do app.
+  Future<void> share(List<List<String>> songs) async {
+    for (var i = 0; i < songs.length; i += 20) {
+      await _post('acrescentar', {'musicas': songs.sublist(i, min(i + 20, songs.length))});
+    }
+  }
   Future<void> close() => _post('fechar', {});
 }
 
 /// Leva para Vários Cantores o que foi escolhido no celular. A rodada 1 do
 /// celular é a rodada atual do jogo; a ordem das pessoas é a ordem de entrada.
 /// Quem não completou e salvou todas as músicas fica de fora.
-/// Devolve quantas músicas entraram.
-Future<int> importNight(Db db, int sessionId, OnlineNight night) async {
+/// Música escolhida no YouTube entra no catálogo (e a categoria, se faltar);
+/// cada uma é informada em [added] como [categoria, título, artista, vídeo].
+/// Devolve quantas músicas entraram no jogo.
+Future<int> importNight(Db db, int sessionId, OnlineNight night,
+    {void Function(List<String>)? added}) async {
   final first = await db.currentRound(sessionId);
   final total = (await db.session('multi'))['total_rounds'] as int;
   final last = first + night.rounds - 1;
   if (last > total) await db.setTotalRounds(sessionId, last);
   final videos = {for (final v in await db.videos()) v['youtube_id'] as String: v['id'] as int};
-  var added = 0;
+  var count = 0;
   for (final person in night.people) {
     if (!person.ready) continue;
     await db.addSinger(sessionId, person.name);
     final singer = (await db.singers(sessionId)).firstWhere(
         (s) => (s['name'] as String).toLowerCase() == person.name.toLowerCase())['id'] as int;
     for (final MapEntry(key: round, value: youtubeId) in person.songs.entries) {
-      final video = videos[youtubeId];
+      var video = videos[youtubeId];
+      final fresh = person.fresh[youtubeId];
+      if (video == null && fresh != null) {
+        video = videos[youtubeId] = await db.addSong(
+            fresh.category, fresh.title, fresh.artist, youtubeId);
+        added?.call([fresh.category, fresh.title.toUpperCase(), fresh.artist.toUpperCase(), youtubeId]);
+      }
       if (video == null) continue;
-      if (await db.replacePick(singer, video, first + round - 1)) added++;
+      if (await db.replacePick(singer, video, first + round - 1)) count++;
     }
   }
-  return added;
+  return count;
 }
