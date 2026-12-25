@@ -31,7 +31,7 @@ class Db {
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 18,
+        version: 19,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
@@ -61,7 +61,7 @@ class Db {
           if (from < 12) await _splitBregaCalypso(db);
           if (from < 13) await _createTecnobrega(db);
           if (from < 14) await _flagBrokenLinks(db);
-          if (from < 18 && repertoire != null) await _addRepertoire(db, repertoire);
+          if (from < 19 && repertoire != null) await _addRepertoire(db, repertoire);
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
