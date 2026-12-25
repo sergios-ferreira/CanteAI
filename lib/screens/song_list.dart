@@ -16,7 +16,8 @@ class SongListScreen extends StatelessWidget {
         child: Scaffold(
           body: Center(
             child: SingleChildScrollView(
-              child: Column(
+              child: Center(
+                child: Column(
                 children: [
                   const Text('QR Code das músicas',
                       style: TextStyle(
@@ -35,6 +36,7 @@ class SongListScreen extends StatelessWidget {
                   const SelectableText(songListUrl,
                       style: TextStyle(fontSize: 24, color: AppColors.cyan)),
                 ],
+              ),
               ),
             ),
           ),

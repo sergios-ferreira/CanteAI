@@ -183,8 +183,10 @@ class _RoundSummaryScreenState extends State<RoundSummaryScreen> {
             _background(),
             Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(48, 96, 48, 32),
-                child: ConstrainedBox(
+                padding: const EdgeInsets.fromLTRB(48, 170, 48, 32),
+                // A rolagem ocupa a tela toda, para a barra ficar na borda.
+                child: Center(
+                  child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1060),
                   child: Column(
                     children: [
@@ -214,6 +216,7 @@ class _RoundSummaryScreenState extends State<RoundSummaryScreen> {
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
             ),
