@@ -100,7 +100,8 @@ Future<void> install(File zip, {String? app, String? exe, int? waitFor}) async {
   await Process.start(
       'cmd',
       [
-        '/c', 'start', '/min', 'CanteAi', //
+        // O primeiro texto entre aspas e o titulo da janela: o espaco garante as aspas.
+        '/c', 'start', 'Cante Ai', '/min',
         'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script.path,
         '-WaitFor', '${waitFor ?? pid}',
         '-Zip', zip.path,
