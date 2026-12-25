@@ -19,4 +19,15 @@ void main() {
     expect(scores.reduce(min), 0);
     expect(scores.reduce(max), 20);
   });
+
+  test('a cada três músicas sai uma nota de cada faixa', () {
+    final random = Random(7);
+    int band(int score) => score < 55 ? 0 : (score < 80 ? 1 : 2);
+    resetScores();
+    for (var round = 0; round < 200; round++) {
+      final scores = [for (final s in ['Ana', 'Beto', 'Caio']) drawScore('Pagode', random, s)];
+      expect(scores.map(band).toSet(), {0, 1, 2});
+      expect(scores.reduce(min), greaterThanOrEqualTo(30));
+    }
+  });
 }

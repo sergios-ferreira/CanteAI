@@ -6,10 +6,33 @@ import 'db.dart';
 import 'screens/player.dart';
 import 'screens/result.dart';
 
-/// Nota de 0 a 100; nas músicas infantis, de 80 a 100.
-int drawScore(String? category, [Random? random]) {
+/// Faixas de quem cantou até o fim: média-baixa, média e alta.
+const scoreBands = [(30, 54), (55, 79), (80, 100)];
+
+/// Faixas que ainda não saíram neste ciclo de três músicas, e a última de cada cantor.
+final _bag = <int>[];
+final _lastBand = <String?, int>{};
+
+/// Recomeça o ciclo das faixas.
+void resetScores() {
+  _bag.clear();
+  _lastBand.clear();
+}
+
+/// Nas músicas infantis, de 80 a 100. Nas outras, a cada três músicas sai uma nota
+/// de cada faixa, em ordem sorteada, evitando repetir a faixa do mesmo cantor.
+int drawScore(String? category, [Random? random, String? singer]) {
   final draw = random ?? Random();
-  return category == 'Infantil' ? 80 + draw.nextInt(21) : draw.nextInt(101);
+  if (category == 'Infantil') return 80 + draw.nextInt(21);
+  if (_bag.isEmpty) {
+    _bag.addAll([0, 1, 2]);
+    _bag.shuffle(draw);
+  }
+  final other = _bag.indexWhere((band) => band != _lastBand[singer]);
+  final band = _bag.removeAt(other < 0 ? 0 : other);
+  _lastBand[singer] = band;
+  final (low, high) = scoreBands[band];
+  return low + draw.nextInt(high - low + 1);
 }
 
 /// Nota de quem encerrou a música sem cantar até o fim: de 0 a 20, em qualquer categoria.
@@ -30,7 +53,7 @@ Future<void> sing(BuildContext context, DbRow video,
   final category = (await Db.instance.categories())
       .where((c) => c['id'] == video['category_id'])
       .firstOrNull?['name'] as String?;
-  final score = end == SongEnd.quit ? drawQuitScore() : drawScore(category);
+  final score = end == SongEnd.quit ? drawQuitScore() : drawScore(category, null, singer);
   // Grava antes de mostrar, para a nota não se perder se o app for fechado.
   final note = await onScore?.call(score);
   await navigator.push<void>(MaterialPageRoute(
