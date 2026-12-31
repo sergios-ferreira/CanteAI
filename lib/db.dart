@@ -31,7 +31,7 @@ class Db {
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 22,
+        version: 23,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
@@ -66,6 +66,7 @@ class Db {
           if (from < 20 && repertoire != null) await _addRepertoire(db, repertoire);
           if (from < 21) await _addHistory(db);
           if (from < 22) await _addSettings(db);
+          if (from < 23 && repertoire != null) await _addRepertoire(db, repertoire);
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
