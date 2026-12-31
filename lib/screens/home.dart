@@ -151,28 +151,30 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
+  static const double _barHeight = 72;
+
   Widget _topBar() => Container(
-        height: 92,
-        padding: const EdgeInsets.fromLTRB(48, 0, 36, 16),
+        height: _barHeight,
+        padding: const EdgeInsets.fromLTRB(48, 0, 36, 10),
         decoration: const BoxDecoration(
             gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                // Quase sólida atrás do texto, sumindo só na parte de baixo.
-                colors: [Color(0xFF0B0910), Color(0xF20B0910), Color(0x000B0910)],
-                stops: [0, 0.7, 1])),
+                // Semitransparente: o fundo aparece por trás e o texto continua legível.
+                colors: [Color(0xE60B0910), Color(0x990B0910), Color(0x000B0910)],
+                stops: [0, 0.65, 1])),
         child: Row(
           children: [
             InkWell(
               onTap: _goHome,
               borderRadius: BorderRadius.circular(8),
               child: Row(children: [
-                Image.asset('assets/icone/logo.png', width: 56, height: 56),
+                Image.asset('assets/icone/logo.png', width: 44, height: 44),
                 const SizedBox(width: 8),
                 const Text('CanteAí',
                     style: TextStyle(
                         fontFamily: displayFont,
-                        fontSize: 34,
+                        fontSize: 28,
                         fontWeight: FontWeight.w800,
                         color: AppColors.neon)),
               ]),
@@ -206,7 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             if (_tab != 0)
               Positioned.fill(
-                top: 92,
+                top: _barHeight,
                 child: switch (_tab) {
                   1 => const QueueScreen(),
                   2 => const PartyScreen(),
