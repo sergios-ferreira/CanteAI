@@ -44,8 +44,8 @@ ThemeData buildTheme() {
     scrollbarTheme: const ScrollbarThemeData(
       thumbVisibility: WidgetStatePropertyAll(true),
       trackVisibility: WidgetStatePropertyAll(true),
-      thickness: WidgetStatePropertyAll(18),
-      radius: Radius.circular(9),
+      thickness: WidgetStatePropertyAll(12),
+      radius: Radius.circular(6),
       minThumbLength: 96,
       thumbColor: WidgetStatePropertyAll(Color(0x99FF2E88)),
       trackColor: WidgetStatePropertyAll(Color(0x22FFFFFF)),
