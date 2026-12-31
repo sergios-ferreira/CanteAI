@@ -7,6 +7,7 @@ const demoSongsPerDay = 3;
 const demoSingers = 1;
 const contactWhatsApp = '(92) 99115-6376';
 const contactEmail = 'sergio@linuxmail.org';
+const whatsAppUrl = 'https://wa.me/5592991156376';
 
 /// Nome de quem ativou a chave neste computador; nulo na demonstração.
 Future<String?> vipName() => Db.instance.setting('vip');

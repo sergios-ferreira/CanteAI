@@ -1,8 +1,39 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import 'license.dart';
 import 'machine.dart';
 import 'online.dart';
+
+/// Abre a conversa no navegador (ou no WhatsApp instalado).
+Future<void> _openWhatsApp() async {
+  await Process.start('rundll32', ['url.dll,FileProtocolHandler', whatsAppUrl]);
+}
+
+/// Texto, o WhatsApp clicável e o e-mail.
+class _Contact extends StatelessWidget {
+  const _Contact(this.intro);
+
+  final String intro;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(intro),
+          const SizedBox(height: 8),
+          TextButton.icon(
+              onPressed: _openWhatsApp,
+              icon: const Icon(Icons.chat),
+              label: const Text('WhatsApp $contactWhatsApp',
+                  style: TextStyle(decoration: TextDecoration.underline))),
+          const SizedBox(height: 4),
+          const SelectableText('E-mail $contactEmail'),
+        ],
+      );
+}
 
 /// Aviso de bloqueio da demonstração, com o contato para comprar.
 Future<void> showDemoLimit(BuildContext context, String reason) async {
@@ -10,8 +41,7 @@ Future<void> showDemoLimit(BuildContext context, String reason) async {
     context: context,
     builder: (context) => AlertDialog(
       title: const Text('Versão de demonstração'),
-      content: Text('$reason\n\nPara comprar a versão completa, fale comigo:\n'
-          'WhatsApp $contactWhatsApp\nE-mail $contactEmail'),
+      content: _Contact('$reason\n\nPara comprar a versão completa, fale comigo:'),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Fechar')),
         FilledButton(
@@ -29,9 +59,8 @@ Future<void> showNotAuthorized(BuildContext context) async {
     barrierDismissible: false,
     builder: (context) => AlertDialog(
       title: const Text('Máquina não autorizada'),
-      content: const Text('Esta máquina não está autorizada para utilizar o software.\n\n'
-          'Para adquirir uma licença, fale comigo:\n'
-          'WhatsApp $contactWhatsApp\nE-mail $contactEmail'),
+      content: const _Contact('Esta máquina não está autorizada para utilizar o software.\n\n'
+          'Para adquirir uma licença, fale comigo:'),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Fechar')),
         FilledButton(
@@ -113,7 +142,8 @@ class _ActivationState extends State<_Activation> {
                 onSubmitted: (_) => _activate(),
               ),
               const SizedBox(height: 12),
-              Text(_error ?? 'Não tem chave? WhatsApp $contactWhatsApp ou $contactEmail'),
+              if (_error != null) ...[Text(_error!), const SizedBox(height: 8)],
+              const _Contact('Não tem chave? Fale comigo:'),
             ],
           ),
         ),
