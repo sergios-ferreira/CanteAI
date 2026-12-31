@@ -142,13 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _navItem(String label, VoidCallback onTap, {bool selected = false}) => TextButton(
         onPressed: onTap,
-        style: TextButton.styleFrom(
-          foregroundColor: selected ? Colors.white : AppColors.muted,
-          textStyle: TextStyle(
-              fontFamily: 'Figtree',
-              fontSize: 17,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w600),
-        ),
+        style: navStyle(selected: selected),
         child: Text(label),
       );
 

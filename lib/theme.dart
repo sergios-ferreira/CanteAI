@@ -73,3 +73,12 @@ ThemeData buildTheme() {
     ),
   );
 }
+
+/// Os itens de texto da barra do topo, todos iguais.
+ButtonStyle navStyle({bool selected = false}) => TextButton.styleFrom(
+      foregroundColor: selected ? Colors.white : AppColors.muted,
+      textStyle: TextStyle(
+          fontFamily: 'Figtree',
+          fontSize: 17,
+          fontWeight: selected ? FontWeight.w800 : FontWeight.w600),
+    );

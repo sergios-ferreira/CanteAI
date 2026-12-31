@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'license.dart';
 import 'machine.dart';
 import 'online.dart';
+import 'theme.dart';
 
 /// Abre a conversa no navegador (ou no WhatsApp instalado).
 Future<void> _openWhatsApp() async {
@@ -180,12 +181,12 @@ class _ActivateButtonState extends State<ActivateButton> {
   @override
   Widget build(BuildContext context) {
     if (_vip) return const SizedBox.shrink();
-    return TextButton.icon(
+    return TextButton(
         onPressed: () async {
           await showActivation(context);
           await _check();
         },
-        icon: const Icon(Icons.key),
-        label: const Text('Ativar'));
+        style: navStyle(),
+        child: const Text('Ativar'));
   }
 }

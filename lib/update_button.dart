@@ -82,10 +82,6 @@ class _UpdateButtonState extends State<UpdateButton> {
           style: const TextStyle(fontSize: 16, color: AppColors.cyan));
     }
     if (_update == null) return const SizedBox.shrink();
-    // No mesmo estilo do "Ativar", sem se destacar na barra.
-    return TextButton.icon(
-        onPressed: _apply,
-        icon: const Icon(Icons.system_update_alt),
-        label: const Text('Atualizar'));
+    return TextButton(onPressed: _apply, style: navStyle(), child: const Text('Atualizar'));
   }
 }
