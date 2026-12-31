@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'db.dart';
+import 'license.dart';
+import 'license_dialog.dart';
 import 'screens/player.dart';
 import 'screens/result.dart';
 import 'singer_name.dart';
@@ -47,15 +49,25 @@ Future<void> sing(BuildContext context, DbRow video,
     String? leader,
     Future<String?> Function(int score)? onScore}) async {
   final navigator = Navigator.of(context);
+  if (!await canSing()) {
+    if (context.mounted) {
+      await showDemoLimit(context, 'As $demoSongsPerDay músicas de hoje já foram cantadas.');
+    }
+    return;
+  }
+  if (!context.mounted) return;
   // Fora de Vários Cantores não há cantor definido: pergunta antes de tocar.
   String? solo;
   if (singer == null) {
     solo = await askSingerName(context);
     if (solo == null) return;
   }
+  final watched = Stopwatch()..start();
   final end = await navigator.push<SongEnd>(MaterialPageRoute(
       builder: (_) => PlayerScreen(
           video: video, singer: singer ?? solo, upNext: upNext, leader: leader)));
+  // Sair pela seta depois de meio minuto também conta na demonstração.
+  if (end != null || watched.elapsed.inSeconds >= 30) await countSong();
   if (end == null) return;
   final category = (await Db.instance.categories())
       .where((c) => c['id'] == video['category_id'])

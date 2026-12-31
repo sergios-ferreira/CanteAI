@@ -29,6 +29,10 @@ __PAGINA__
 ARQUIVO
 chmod 755 "$APP"
 chmod 644 "$APP/canteai_server.py" "$APP/index.html"
+# Chaves VIP: criadas uma vez; cada publicação mostra as mesmas.
+for nome in Sergio Pai Bruno; do
+  python3 "$APP/canteai_server.py" --dados "$APP/dados" --chave "$nome"
+done
 chown -R canteai: "$APP/dados"
 # Chaves da busca: vêm junto no envio (lidas do .env de quem publica). Sem elas,
 # ficam as que já estavam.

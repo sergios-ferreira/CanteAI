@@ -5,6 +5,8 @@ import '../db.dart';
 import '../game_mode.dart';
 import '../online_card.dart';
 import '../ranking_table.dart';
+import '../license.dart';
+import '../license_dialog.dart';
 import '../sing.dart';
 import '../singer_name.dart';
 import '../turn.dart';
@@ -95,6 +97,10 @@ class _PartyScreenState extends State<PartyScreen> {
   Future<void> _addSinger() async {
     final session = _session;
     if (session == null || _name.text.trim().isEmpty) return;
+    if (!_solo && _singers.length >= demoSingers && !await isVip()) {
+      if (mounted) await showDemoLimit(context, 'A demonstração aceita só $demoSingers cantor.');
+      return;
+    }
     // No solo existe só um cantor por vez.
     if (_solo) {
       // Notas de antes de digitar o nome passam para quem digitou.

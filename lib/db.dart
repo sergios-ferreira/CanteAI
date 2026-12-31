@@ -31,7 +31,7 @@ class Db {
     final db = await databaseFactoryFfi.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 21,
+        version: 22,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           await _create(db);
@@ -42,6 +42,7 @@ class Db {
           if (repertoire != null) await _addRepertoire(db, repertoire);
           await _flagBrokenLinks(db);
           await _addHistory(db);
+          await _addSettings(db);
         },
         onUpgrade: (db, from, to) async {
           if (from < 2) await _createGame(db);
@@ -64,6 +65,7 @@ class Db {
           if (from < 14) await _flagBrokenLinks(db);
           if (from < 20 && repertoire != null) await _addRepertoire(db, repertoire);
           if (from < 21) await _addHistory(db);
+          if (from < 22) await _addSettings(db);
         },
         singleInstance: path != inMemoryDatabasePath,
       ),
@@ -128,6 +130,18 @@ class Db {
         'WHEN NEW.score IS NOT NULL BEGIN $record END');
     await db.execute('CREATE TRIGGER IF NOT EXISTS score_given AFTER UPDATE OF score ON performances '
         'WHEN OLD.score IS NULL AND NEW.score IS NOT NULL BEGIN $record END');
+  }
+
+  static Future<void> _addSettings(Database db) =>
+      db.execute('CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)');
+
+  Future<String?> setting(String name) async =>
+      (await _db.query('settings', where: 'name = ?', whereArgs: [name]))
+          .firstOrNull?['value'] as String?;
+
+  Future<void> setSetting(String name, String value) async {
+    await _db.insert('settings', {'name': name, 'value': value},
+        conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   /// Todas as notas já dadas, da mais nova para a mais antiga.

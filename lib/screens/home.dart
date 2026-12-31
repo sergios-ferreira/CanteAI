@@ -11,6 +11,7 @@ import '../sing.dart';
 import '../song_queue.dart';
 import '../theme.dart';
 import '../turn.dart';
+import '../license_dialog.dart';
 import '../update_button.dart';
 import '../video_card.dart';
 import 'manage.dart';
@@ -186,6 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _navItem('Placar', () => _show(2), selected: _tab == 2),
             _navItem('QR Code Músicas', () => _show(4), selected: _tab == 4),
             const Spacer(),
+            const ActivateButton(),
             const UpdateButton(),
             const SizedBox(width: 8),
             IconButton(tooltip: 'Buscar', icon: const Icon(Icons.search), onPressed: _search),

@@ -29,6 +29,10 @@ MAX_OPEN = 30        # rodadas abertas ao mesmo tempo
 MAX_NIGHTS_DAY = 200  # rodadas criadas por dia
 MAX_SEARCHES_DAY = 95   # o padrão gratuito do YouTube é 100 buscas por dia
 MAX_SEARCHES_PERSON = 10
+CONTACT = 'WhatsApp (92) 99115-6376 ou sergio@linuxmail.org'
+DEMO_PEOPLE = 1     # sem chave VIP
+DEMO_ROUNDS = 3
+KEY_LETTERS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 lock = threading.Lock()
 
 # Chaves ficam só na VPS (chaves.env). Sem a do YouTube a busca fica escondida;
@@ -47,6 +51,38 @@ NOISE = re.compile(r'\([^)]*\)|\[[^\]]*\]|\b(karaok[eê]|playback|vers[aã]o|ver
 def stored(data, name, empty):
     path = data / name
     return read(path) if path.exists() else empty
+
+
+def licensed(data, owner):
+    return any(k['dono'] == owner for k in stored(data, 'licencas.json', {}).values())
+
+
+def key_for(data, name):
+    """A chave VIP da pessoa; cria na primeira vez."""
+    keys = stored(data, 'licencas.json', {})
+    for key, info in keys.items():
+        if info['nome'].lower() == name.lower():
+            return key
+    key = 'VIP-' + '-'.join(''.join(secrets.choice(KEY_LETTERS) for _ in range(4))
+                            for _ in range(2))
+    keys[key] = {'nome': name, 'dono': ''}
+    write(data / 'licencas.json', keys)
+    return key
+
+
+def activate(data, body, owner):
+    """Prende a chave ao primeiro computador que a usar."""
+    keys = stored(data, 'licencas.json', {})
+    info = keys.get(str(body.get('chave', '')).strip().upper())
+    if not info:
+        raise Refused(403, 'Chave não encontrada. Confira as letras.')
+    if info['dono'] not in ('', owner):
+        raise Refused(409, f'Essa chave já está em outro computador. Fale com o {CONTACT}.')
+    info['dono'] = owner
+    info['usuario'] = ' '.join(str(body.get('nome', '')).split())[:40]
+    info['ativada'] = datetime.date.today().isoformat()
+    write(data / 'licencas.json', keys)
+    return {'vip': True}
 
 
 def fetch_json(url, body=None, headers=None, timeout=15):
@@ -302,6 +338,9 @@ def shown_night(data, content, night_id, key):
 
 
 def handle(data, action, body, key):
+    if action == 'licenca':
+        return activate(data, body, owner_of(key))
+
     file, content = latest(data)
 
     if action in ('abrir', 'fechar', 'recusar', 'acrescentar'):
@@ -348,6 +387,8 @@ def handle(data, action, body, key):
         rounds = body.get('rodadas')
         if type(rounds) is not int or not 1 <= rounds <= 10:
             raise Refused(400, 'Rodadas: de 1 a 10.')
+        if not licensed(data, owner):
+            rounds = min(rounds, DEMO_ROUNDS)
         today = data / f'{datetime.date.today().isoformat()}.json'
         if today.exists():
             content = read(today)
@@ -378,6 +419,9 @@ def handle(data, action, body, key):
             raise Refused(409, 'Já tem alguém com esse nome. Use outro.')
         if len(night['pessoas']) >= MAX_PEOPLE:
             raise Refused(409, 'A rodada está cheia.')
+        if len(night['pessoas']) >= DEMO_PEOPLE and not licensed(data, night.get('dono', '')):
+            raise Refused(402, 'Versão de demonstração: só 1 pessoa por rodada. '
+                               f'Para liberar, fale no {CONTACT}.')
         person = {'id': secrets.token_hex(4), 'senha': secrets.token_hex(8),
                   'nome': name, 'pronto': False, 'musicas': {}}
         night['pessoas'].append(person)
@@ -485,9 +529,21 @@ if __name__ == '__main__':
     args.add_argument('--porta', type=int, default=8095)
     args.add_argument('--host', default='0.0.0.0')
     args.add_argument('--dados', default=str(HERE / 'dados'))
+    args.add_argument('--chave', metavar='NOME', help='mostra (ou cria) a chave VIP da pessoa')
+    args.add_argument('--liberar', metavar='NOME', help='solta a chave para outro computador')
     options = args.parse_args()
     folder = Path(options.dados)
     folder.mkdir(parents=True, exist_ok=True)
+    if options.chave:
+        print(f'Chave VIP {options.chave}: {key_for(folder, options.chave)}')
+        raise SystemExit
+    if options.liberar:
+        keys = stored(folder, 'licencas.json', {})
+        for info in keys.values():
+            if info['nome'].lower() == options.liberar.lower():
+                info['dono'] = ''
+        write(folder / 'licencas.json', keys)
+        raise SystemExit
     server = ThreadingHTTPServer((options.host, options.porta), make_handler(folder))
     # Quem abre com porta 0 (os testes) descobre aqui qual foi usada.
     print(server.server_address[1], flush=True)

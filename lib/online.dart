@@ -49,6 +49,12 @@ class OnlineNight {
   bool get allReady => people.isNotEmpty && readyCount == people.length;
 }
 
+/// O servidor respondeu que não.
+class Refusal implements Exception {
+  Refusal(this.message);
+  final String message;
+}
+
 /// Conversa com o servidor da VPS (server/canteai_server.py).
 class Online {
   Online({this.url = songListUrl, String? key}) : _key = key;
@@ -98,6 +104,26 @@ class Online {
   }
 
   static const _wait = Duration(seconds: 8);
+
+  /// Prende a chave VIP a este computador.
+  Future<void> activate(String name, String key) async {
+    final response = await http
+        .post(Uri.parse('$url/api/licenca'),
+            headers: {'X-Chave': await _ownerKey()},
+            body: jsonEncode({'nome': name, 'chave': key}))
+        .timeout(_wait);
+    Object? data;
+    try {
+      data = jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException {
+      data = null;
+    }
+    if (response.statusCode == 200 && data is Map && data['vip'] == true) return;
+    // 404: servidor de antes das chaves.
+    throw Refusal(data is Map && response.statusCode != 404
+        ? '${data['erro']}'
+        : 'O servidor ainda não aceita chaves.');
+  }
 
   Future<OnlineNight?> current() async =>
       _parse(await http

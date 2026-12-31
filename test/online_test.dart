@@ -28,6 +28,23 @@ void main() {
     final ids = [for (final v in videos.take(4)) v['youtube_id'] as String];
 
     expect(await online.current(), isNull);
+    // Sem chave é demonstração: só uma pessoa na rodada.
+    await online.open(5);
+    expect((await online.current())!.rounds, 3);
+    final demo = jsonDecode((await http.get(Uri.parse('${online.url}/api/noite'))).body)['noite'];
+    Future<int> enter(String name) async => (await http.post(Uri.parse('${online.url}/api/entrar'),
+            body: jsonEncode({'noite': demo, 'nome': name})))
+        .statusCode;
+    expect(await enter('Ana'), 200);
+    expect(await enter('Bia'), 402);
+    final made = await Process.run(Platform.isWindows ? 'python' : 'python3',
+        ['server/canteai_server.py', '--dados', folder.path, '--chave', 'Teste']);
+    final key = RegExp(r'VIP-\w{4}-\w{4}').firstMatch(made.stdout as String)![0]!;
+    await expectLater(online.activate('Teste', 'VIP-0000-0000'), throwsA(isA<Refusal>()));
+    await online.activate('Teste', key);
+    // A chave fica presa ao primeiro computador.
+    await expectLater(
+        Online(url: online.url, key: 'b' * 32).activate('Outro', key), throwsA(isA<Refusal>()));
     await online.open(2);
     // Outro computador não manda na rodada: o dele é outro.
     await Online(url: online.url, key: 'b' * 32).close();
