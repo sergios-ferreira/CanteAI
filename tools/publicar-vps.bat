@@ -20,11 +20,15 @@ for %%E in ("C:\Workspace_Pessoal\CanteAI\lib\.env" "C:\Workspace_Pessoal\CanteA
   if exist %%E findstr /b /c:"YOUTUBE_API_KEY=" /c:"NVIDIA_API_KEY=" /c:"NVIDIA_MODEL=" %%E >> chaves.tmp
 )
 echo.>> chaves.tmp
-copy /b chaves.tmp+publicar-vps.sh envio.tmp >nul
+rem O script da VPS vem no fim deste arquivo, depois da marca.
+set "EU=%~f0"
+powershell -NoProfile -Command "$t=[IO.File]::ReadAllText($env:EU); $m='#__'+'SCRIPT__'; [IO.File]::WriteAllText((Join-Path (Get-Location) 'script.tmp'), $t.Substring($t.LastIndexOf($m)+$m.Length))"
+copy /b chaves.tmp+script.tmp envio.tmp >nul
 ssh %ALVO% "tr -d '\r' | bash -s" < envio.tmp > publicar-resultado.txt 2>&1
-del chaves.tmp envio.tmp
+del chaves.tmp script.tmp envio.tmp
 echo.
 type publicar-resultado.txt
 echo.
 findstr /c:"---PUBLICADO---" publicar-resultado.txt >nul && echo Pronto. Volte na conversa e diga "publicou". || echo Nao deu certo. Volte na conversa e diga "deu erro".
 pause
+exit /b
