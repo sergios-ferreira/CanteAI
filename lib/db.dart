@@ -335,6 +335,14 @@ class Db {
   /// Nome de quem canta antes de se identificar no Placar.
   static const unnamedSinger = 'Cantor';
 
+  /// Ao abrir o app o Único Cantor começa sem ninguém. A fila e as notas ficam
+  /// guardadas e voltam quando a pessoa digitar o nome de novo.
+  Future<void> forgetSoloSinger() async {
+    final id = (await session('single'))['id'] as int;
+    await _db.update('singers', {'active': 0},
+        where: 'session_id = ? AND name <> ?', whereArgs: [id, unnamedSinger]);
+  }
+
   /// Nota de uma música cantada fora do Placar (Início, busca ou fila): entra no
   /// ranking de Único Cantor, no nome de quem estiver lá.
   Future<void> addSoloScore(int videoId, int score, [String? name]) async {

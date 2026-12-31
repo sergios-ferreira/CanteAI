@@ -41,4 +41,21 @@ void main() {
     expect(await db.songRanking(bruno['id'] as int), hasLength(1));
     expect(await db.recentSingers(), ['Bruno', 'Sérgio']);
   });
+
+  test('ao abrir o app o nome some, e a fila volta quando a pessoa retorna', () async {
+    await Db.open(path: inMemoryDatabasePath);
+    addTearDown(Db.instance.close);
+    final db = Db.instance;
+    final video = (await db.videos()).first['id'] as int;
+    final session = (await db.session('single'))['id'] as int;
+    await db.setSoloSinger('Sérgio');
+    await db.enqueue((await db.singers(session)).single['id'] as int, video);
+
+    await db.forgetSoloSinger();
+    expect(await db.singers(session), isEmpty);
+
+    await db.setSoloSinger('Sérgio');
+    final singer = (await db.singers(session)).single;
+    expect(await db.queue(singer['id'] as int), hasLength(1));
+  });
 }

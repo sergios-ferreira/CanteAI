@@ -11,6 +11,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await windowManager.ensureInitialized();
   await Db.open(repertoire: await rootBundle.loadString('assets/musicas/repertorio.json'));
+  await Db.instance.forgetSoloSinger();
   try {
     // Libera o autoplay com som. Precisa rodar antes de criar qualquer webview.
     await WebviewController.initializeEnvironment(
