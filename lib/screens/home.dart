@@ -186,9 +186,13 @@ class _HomeScreenState extends State<HomeScreen> {
             const ActivateButton(),
             const UpdateButton(),
             const SizedBox(width: 8),
-            IconButton(tooltip: 'Buscar', icon: const Icon(Icons.search), onPressed: _search),
+            TextButton.icon(
+                onPressed: () => _show(3),
+                style: navStyle(selected: _tab == 3),
+                icon: const Icon(Icons.settings),
+                label: const Text('Gerenciar')),
             const SizedBox(width: 8),
-            _navItem('Gerenciar', () => _show(3), selected: _tab == 3),
+            IconButton(tooltip: 'Buscar', icon: const Icon(Icons.search), onPressed: _search),
           ],
         ),
       );
