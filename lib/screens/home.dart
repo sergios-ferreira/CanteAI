@@ -158,7 +158,9 @@ class _HomeScreenState extends State<HomeScreen> {
             gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xE60B0910), Color(0x000B0910)])),
+                // Quase sólida atrás do texto, sumindo só na parte de baixo.
+                colors: [Color(0xFF0B0910), Color(0xF20B0910), Color(0x000B0910)],
+                stops: [0, 0.7, 1])),
         child: Row(
           children: [
             InkWell(
