@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'theme.dart';
 import 'update.dart';
 
-/// Aparece na barra do topo quando o GitHub tem uma versão mais nova.
+/// Fica na barra do topo; o ponto no ícone avisa que há versão mais nova.
 class UpdateButton extends StatefulWidget {
   const UpdateButton({super.key});
 
@@ -41,6 +41,26 @@ class _UpdateButtonState extends State<UpdateButton> {
     } catch (_) {
       // Sem internet: tenta de novo depois.
     }
+  }
+
+  /// Sem versão conhecida, procura na hora e diz o que achou.
+  Future<void> _tap() async {
+    if (_update == null) {
+      String? message;
+      try {
+        final found = await checkUpdate();
+        if (found == null) message = 'Você já está na versão mais nova.';
+        if (mounted) setState(() => _update = found);
+      } catch (_) {
+        message = 'Não consegui conferir. Veja a internet.';
+      }
+      if (!mounted) return;
+      if (message != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+        return;
+      }
+    }
+    await _apply();
   }
 
   Future<void> _apply() async {
@@ -81,7 +101,13 @@ class _UpdateButtonState extends State<UpdateButton> {
       return Text('Baixando ${(progress * 100).round()}%',
           style: const TextStyle(fontSize: 16, color: AppColors.cyan));
     }
-    if (_update == null) return const SizedBox.shrink();
-    return TextButton(onPressed: _apply, style: navStyle(), child: const Text('Atualizar'));
+    return TextButton.icon(
+        onPressed: _tap,
+        style: actionStyle(),
+        icon: Badge(
+            isLabelVisible: _update != null,
+            backgroundColor: AppColors.cyan,
+            child: const Icon(Icons.system_update_alt)),
+        label: const Text('Atualizar'));
   }
 }

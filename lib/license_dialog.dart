@@ -181,12 +181,13 @@ class _ActivateButtonState extends State<ActivateButton> {
   @override
   Widget build(BuildContext context) {
     if (_vip) return const SizedBox.shrink();
-    return TextButton(
+    return TextButton.icon(
         onPressed: () async {
           await showActivation(context);
           await _check();
         },
-        style: navStyle(),
-        child: const Text('Ativar'));
+        style: actionStyle(),
+        icon: const Icon(Icons.key),
+        label: const Text('Ativar'));
   }
 }

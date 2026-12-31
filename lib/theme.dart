@@ -82,3 +82,7 @@ ButtonStyle navStyle({bool selected = false}) => TextButton.styleFrom(
           fontSize: 17,
           fontWeight: selected ? FontWeight.w800 : FontWeight.w600),
     );
+
+/// "Ativar" e "Atualizar": ícone e texto rosa, sem fundo nem borda.
+ButtonStyle actionStyle() => navStyle().copyWith(
+    foregroundColor: const WidgetStatePropertyAll(AppColors.neon));
