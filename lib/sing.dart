@@ -53,10 +53,9 @@ Future<void> sing(BuildContext context, DbRow video,
     if (context.mounted) await showNotAuthorized(context);
     return;
   }
-  if (!await canSing()) {
-    if (context.mounted) {
-      await showDemoLimit(context, 'As $demoSongsPerDay músicas de hoje já foram cantadas.');
-    }
+  final block = await demoBlock();
+  if (block != null) {
+    if (context.mounted) await showDemoLimit(context, block);
     return;
   }
   if (!context.mounted) return;

@@ -121,6 +121,23 @@ class Online {
     }
   }
 
+  /// Demonstração: quantas músicas restam hoje nesta máquina; [use] gasta uma.
+  /// Nulo sem internet; -1 se o servidor ainda é o de antes da contagem.
+  Future<int?> demoLeft(String machine, {bool use = false}) async {
+    try {
+      final response = await http
+          .post(Uri.parse('$url/api/demo'), body: jsonEncode({'maquina': machine, 'usar': use}))
+          .timeout(const Duration(seconds: 6));
+      // O servidor antigo toma o pedido por uma rodada que não existe.
+      if (response.statusCode == 409 || response.statusCode == 404) return -1;
+      if (response.statusCode != 200) return null;
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      return data is Map && data['restam'] is int ? data['restam'] as int : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Prende a chave VIP a este computador.
   Future<void> activate(String name, String key, String machine) async {
     final response = await http

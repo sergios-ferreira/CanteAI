@@ -2,8 +2,8 @@ import 'db.dart';
 import 'machine.dart';
 import 'online.dart';
 
-/// Sem chave VIP: 1 cantor e 3 músicas por dia.
-const demoSongsPerDay = 3;
+/// Sem chave VIP: 1 cantor, 5 músicas por dia e só com internet.
+const demoSongsPerDay = 5;
 const demoSingers = 1;
 const contactWhatsApp = '(92) 99115-6376';
 const contactEmail = 'sergio@linuxmail.org';
@@ -56,11 +56,26 @@ Future<(String, int)> _today([DateTime? now]) async {
   return (date, 0);
 }
 
-Future<bool> canSing([DateTime? now]) async =>
-    await isVip() || (await _today(now)).$2 < demoSongsPerDay;
+/// Contagem da demonstração na VPS, que reinstalar o app não zera.
+Future<int?> Function(String machine, bool use) askDemo =
+    (machine, use) => Online().demoLeft(machine, use: use);
+
+/// Por que a demonstração não pode cantar agora; nulo se pode.
+Future<String?> demoBlock([DateTime? now]) async {
+  if (await isVip()) return null;
+  final used = 'As $demoSongsPerDay músicas de hoje já foram cantadas.';
+  if ((await _today(now)).$2 >= demoSongsPerDay) return used;
+  final machine = await readMachine();
+  if (machine == null) return 'Não consegui identificar este computador.';
+  final left = await askDemo(machine, false);
+  if (left == null) return 'Sem a chave VIP, o CanteAí precisa de internet para cantar.';
+  return left == 0 ? used : null;
+}
 
 Future<void> countSong([DateTime? now]) async {
   if (await isVip()) return;
   final (day, used) = await _today(now);
   await Db.instance.setSetting('demo', '$day ${used + 1}');
+  final machine = await readMachine();
+  if (machine != null) await askDemo(machine, true);
 }

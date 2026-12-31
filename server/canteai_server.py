@@ -34,6 +34,7 @@ MAX_SEARCHES_PERSON = 10
 CONTACT = 'WhatsApp (92) 99115-6376 ou sergio@linuxmail.org'
 DEMO_PEOPLE = 1     # sem chave VIP
 DEMO_ROUNDS = 3
+DEMO_SONGS = 5      # por dia e por máquina
 KEY_LETTERS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 lock = threading.Lock()
 
@@ -66,6 +67,8 @@ def database(data):
                        "nome TEXT NOT NULL, dono TEXT NOT NULL DEFAULT '', "
                        "maquina TEXT NOT NULL DEFAULT '', usuario TEXT NOT NULL DEFAULT '', "
                        "ativada TEXT NOT NULL DEFAULT '', conferida TEXT NOT NULL DEFAULT '')")
+            db.execute('CREATE TABLE IF NOT EXISTS demo (maquina TEXT, dia TEXT, '
+                       'musicas INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (maquina, dia))')
             old = data / 'licencas.json'
             if old.exists():
                 for key, info in read(old).items():
@@ -395,9 +398,31 @@ def shown_night(data, content, night_id, key):
         if first.exists() else None
 
 
+def demo(data, body):
+    """Quantas músicas a máquina sem chave ainda canta hoje; "usar" gasta uma.
+
+    O dia é o de Manaus, contado aqui: mudar o relógio do computador não adianta.
+    """
+    machine = machine_of(body)
+    if not machine:
+        raise Refused(400, 'Pedido inválido.')
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    day = (now_utc - datetime.timedelta(hours=4)).date().isoformat()
+    with database(data) as db:
+        db.execute('INSERT OR IGNORE INTO demo (maquina, dia) VALUES (?, ?)', (machine, day))
+        if body.get('usar'):
+            db.execute('UPDATE demo SET musicas = musicas + 1 WHERE maquina = ? AND dia = ?',
+                       (machine, day))
+        used = db.execute('SELECT musicas FROM demo WHERE maquina = ? AND dia = ?',
+                          (machine, day)).fetchone()['musicas']
+    return {'restam': max(0, DEMO_SONGS - used)}
+
+
 def handle(data, action, body, key):
     if action == 'licenca':
         return activate(data, body, owner_of(key))
+    if action == 'demo':
+        return demo(data, body)
     if action == 'conferir':
         return check(data, body, owner_of(key))
 

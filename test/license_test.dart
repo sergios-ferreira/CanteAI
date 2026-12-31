@@ -5,24 +5,37 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
-  test('demonstração: 3 músicas por dia; com chave, sem limite', () async {
+  test('demonstração: limite por dia, só com internet; com chave, sem limite', () async {
     await Db.open(path: inMemoryDatabasePath);
     addTearDown(Db.instance.close);
     final day = DateTime(2026, 12, 31, 20);
+    var here = 'a' * 64;
+    int? server = demoSongsPerDay;
+    var sent = 0;
+    readMachine = () async => here;
+    askDemo = (_, use) async {
+      if (use) sent++;
+      return server;
+    };
 
+    server = null; // sem internet
+    expect(await demoBlock(day), contains('internet'));
+    server = 0; // reinstalou: o banco local zerou, o da VPS não
+    expect(await demoBlock(day), contains('já foram cantadas'));
+    server = demoSongsPerDay;
     for (var i = 0; i < demoSongsPerDay; i++) {
-      expect(await canSing(day), isTrue);
+      expect(await demoBlock(day), isNull);
       await countSong(day);
     }
-    expect(await canSing(day), isFalse);
+    expect(sent, demoSongsPerDay);
+    expect(await demoBlock(day), isNotNull);
     // Voltar o relógio não libera; o dia seguinte sim.
-    expect(await canSing(DateTime(2026, 12, 30)), isFalse);
-    expect(await canSing(DateTime(2027, 1, 1)), isTrue);
+    expect(await demoBlock(DateTime(2026, 12, 30)), isNotNull);
+    expect(await demoBlock(DateTime(2027, 1, 1)), isNull);
 
-    var here = 'a' * 64;
-    readMachine = () async => here;
     await saveLicense('Sérgio', here);
-    expect(await canSing(day), isTrue);
+    server = null; // VIP canta mesmo sem resposta da VPS
+    expect(await demoBlock(day), isNull);
   });
 
   test('a licença só vale na máquina em que foi ativada', () async {

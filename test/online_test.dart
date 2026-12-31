@@ -31,6 +31,14 @@ void main() {
     expect(await online.current(), isNull);
     final pc = 'd' * 64;
     readMachine = () async => pc;
+    // A contagem da demonstração fica no servidor, por máquina.
+    final free = 'c' * 64;
+    expect(await online.demoLeft(free), 5);
+    for (var i = 0; i < 6; i++) {
+      await online.demoLeft(free, use: true);
+    }
+    expect(await online.demoLeft(free), 0);
+    expect(await online.demoLeft('f' * 64), 5);
     // Sem chave é demonstração: só uma pessoa na rodada.
     await online.open(5);
     expect((await online.current())!.rounds, 3);
