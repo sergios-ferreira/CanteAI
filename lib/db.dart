@@ -335,8 +335,8 @@ class Db {
   /// Nome de quem canta antes de se identificar no Placar.
   static const unnamedSinger = 'Cantor';
 
-  /// Ao abrir o app o Único Cantor começa sem ninguém. A fila e as notas ficam
-  /// guardadas e voltam quando a pessoa digitar o nome de novo.
+  /// Ao abrir o app, o nome de quem cantou por último não fica. A fila e as notas
+  /// ficam guardadas e voltam quando o nome voltar.
   Future<void> forgetSoloSinger() async {
     final id = (await session('single'))['id'] as int;
     await _db.update('singers', {'active': 0},

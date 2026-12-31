@@ -55,7 +55,15 @@ class _PartyScreenState extends State<PartyScreen> {
     final db = Db.instance;
     final session = await db.session(mode);
     final id = session['id'] as int;
-    final singers = await db.singers(id);
+    var singers = await db.singers(id);
+    // Sem ninguém no Único Cantor, entra quem registrou o programa.
+    if (mode == 'single' && singers.every((s) => s['name'] == Db.unnamedSinger)) {
+      final owner = await vipName();
+      if (owner != null && owner.trim().isNotEmpty) {
+        await db.setSoloSinger(owner);
+        singers = await db.singers(id);
+      }
+    }
     final queue = mode == 'single' && singers.isNotEmpty
         ? await db.queue(singers.last['id'] as int)
         : <DbRow>[];
