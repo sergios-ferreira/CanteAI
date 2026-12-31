@@ -322,11 +322,42 @@ class Db {
 
   /// Nota de uma música cantada fora do Placar (Início, busca ou fila): entra no
   /// ranking de Único Cantor, no nome de quem estiver lá.
-  Future<void> addSoloScore(int videoId, int score) async {
+  Future<void> addSoloScore(int videoId, int score, [String? name]) async {
     final id = (await session('single'))['id'] as int;
-    if ((await singers(id)).isEmpty) await addSinger(id, unnamedSinger);
+    if (name != null) {
+      await setSoloSinger(name);
+    } else if ((await singers(id)).isEmpty) {
+      await addSinger(id, unnamedSinger);
+    }
     await addScore((await singers(id)).last['id'] as int, videoId, 1, score);
   }
+
+  /// Passa a vez no Único Cantor para [name]: a fila pendente vai junto e as notas
+  /// de cada um continuam guardadas no próprio nome.
+  Future<void> setSoloSinger(String name) async {
+    final id = (await session('single'))['id'] as int;
+    final wanted = name.trim().toLowerCase();
+    if (wanted.isEmpty) return;
+    await claimSoloScores(id, name);
+    await addSinger(id, name);
+    final active = await singers(id);
+    final owner = active.firstWhere((s) => (s['name'] as String).toLowerCase() == wanted)['id'] as int;
+    for (final s in active) {
+      if (s['id'] == owner) continue;
+      await _db.update('performances', {'singer_id': owner},
+          where: 'singer_id = ? AND score IS NULL', whereArgs: [s['id']]);
+      await removeSinger(s['id'] as int);
+    }
+  }
+
+  /// Nomes de quem já cantou, do mais recente para o mais antigo.
+  Future<List<String>> recentSingers([int limit = 8]) async => [
+        for (final row in await _db.rawQuery(
+            'SELECT singer FROM history WHERE singer <> ? '
+            'GROUP BY singer ORDER BY MAX(id) DESC LIMIT ?',
+            [unnamedSinger, limit]))
+          row['singer'] as String
+      ];
 
   /// Quem se identifica depois leva as notas que estavam sem nome.
   Future<void> claimSoloScores(int sessionId, String name) async {

@@ -265,13 +265,16 @@ class _OnlineCardState extends State<OnlineCard> {
                 const SizedBox(height: 6),
                 const LinearProgressIndicator(),
               ],
+              const SizedBox(height: 8),
               Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 8,
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
                 children: [
-                  TextButton(
+                  OutlinedButton.icon(
                       onPressed: _busy ? null : _cancel,
-                      child: const Text('Cancelar')),
+                      icon: const Icon(Icons.close),
+                      label: const Text('Cancelar')),
                   FilledButton.icon(
                       onPressed: _busy || _testing || _waitingAi || night.readyCount == 0 ? null : _start,
                       icon: const Icon(Icons.play_arrow),

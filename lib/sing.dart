@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'db.dart';
 import 'screens/player.dart';
 import 'screens/result.dart';
+import 'singer_name.dart';
 
 /// Faixas de quem cantou até o fim: média-baixa, média e alta.
 const scoreBands = [(30, 54), (55, 79), (80, 100)];
@@ -46,18 +47,24 @@ Future<void> sing(BuildContext context, DbRow video,
     String? leader,
     Future<String?> Function(int score)? onScore}) async {
   final navigator = Navigator.of(context);
+  // Fora de Vários Cantores não há cantor definido: pergunta antes de tocar.
+  String? solo;
+  if (singer == null) {
+    solo = await askSingerName(context);
+    if (solo == null) return;
+  }
   final end = await navigator.push<SongEnd>(MaterialPageRoute(
       builder: (_) => PlayerScreen(
-          video: video, singer: singer, upNext: upNext, leader: leader)));
+          video: video, singer: singer ?? solo, upNext: upNext, leader: leader)));
   if (end == null) return;
   final category = (await Db.instance.categories())
       .where((c) => c['id'] == video['category_id'])
       .firstOrNull?['name'] as String?;
-  final score = end == SongEnd.quit ? drawQuitScore() : drawScore(category, null, singer);
+  final score = end == SongEnd.quit ? drawQuitScore() : drawScore(category, null, singer ?? solo);
   // Grava antes de mostrar, para a nota não se perder se o app for fechado.
   // Sem cantor definido, a nota vai para o ranking de Único Cantor.
-  if (singer == null) await Db.instance.addSoloScore(video['id'] as int, score);
+  if (solo != null) await Db.instance.addSoloScore(video['id'] as int, score, solo);
   final note = await onScore?.call(score);
   await navigator.push<void>(MaterialPageRoute(
-      builder: (_) => ResultScreen(score: score, singer: singer, note: note)));
+      builder: (_) => ResultScreen(score: score, singer: singer ?? solo, note: note)));
 }

@@ -31,5 +31,14 @@ void main() {
     expect([for (final h in history) h['score']], [50, 90, 70]);
     expect({for (final h in history) h['singer']}, {'Sérgio'});
     expect(history.first['sung_at'], matches(RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}')));
+
+    // Outra pessoa canta: a fila vai com ela e as notas de cada um ficam separadas.
+    await db.enqueue(singer['id'] as int, videos[0]['id'] as int);
+    await db.addSoloScore(videos[1]['id'] as int, 80, 'Bruno');
+    final bruno = (await db.singers(session)).single;
+    expect(bruno['name'], 'Bruno');
+    expect(await db.queue(bruno['id'] as int), hasLength(1));
+    expect(await db.songRanking(bruno['id'] as int), hasLength(1));
+    expect(await db.recentSingers(), ['Bruno', 'Sérgio']);
   });
 }

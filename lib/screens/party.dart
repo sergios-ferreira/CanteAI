@@ -6,6 +6,7 @@ import '../game_mode.dart';
 import '../online_card.dart';
 import '../ranking_table.dart';
 import '../sing.dart';
+import '../singer_name.dart';
 import '../turn.dart';
 import 'history.dart';
 import 'picker.dart';
@@ -166,7 +167,12 @@ class _PartyScreenState extends State<PartyScreen> {
     final item = _queue.first;
     final last = _queue.length == 1;
     var sang = false;
-    await sing(context, item, singer: _singers.last['name'] as String, onScore: (score) async {
+    final name = await askSingerName(context);
+    if (name == null) return;
+    await Db.instance.setSoloSinger(name);
+    await _load();
+    if (!mounted) return;
+    await sing(context, item, singer: name, onScore: (score) async {
       await Db.instance.scoreQueued(item['queue_id'] as int, score);
       sang = true;
       return null;
