@@ -147,8 +147,8 @@ class _PartyScreenState extends State<PartyScreen> {
   /// Depois de receber as escolhas do celular, já chama a primeira música.
   Future<void> _startNight() async {
     await _load();
-    final ready = _singers.every((s) => (_missing[s['id']] ?? []).isEmpty);
-    if (mounted && ready && _next != null) await _playTurn();
+    // Quem ficou sem música não segura os outros.
+    if (mounted && _next != null) await _playTurn();
   }
 
   Future<void> _setRounds(int total) async {
@@ -294,10 +294,13 @@ class _PartyScreenState extends State<PartyScreen> {
         const Text('Cadastre quem vai cantar.')
       else if (finished)
         const Text('Aumente as rodadas ou zere a pontuação para jogar de novo.')
-      else if (waiting.isNotEmpty)
-        Text('Falta escolher música: ${waiting.join(', ')}', style: const TextStyle(fontSize: 18))
-      else if (_next != null)
-        _bigButton('Dar play: ${_next!['singer']}, ${_next!['title']}', _playTurn),
+      else ...[
+        if (waiting.isNotEmpty)
+          Text('Falta escolher música: ${waiting.join(', ')}',
+              style: const TextStyle(fontSize: 18)),
+        if (_next != null)
+          _bigButton('Dar play: ${_next!['singer']}, ${_next!['title']}', _playTurn),
+      ],
       if (_session != null)
         OnlineCard(sessionId: _session!['id'] as int, rounds: total, onStart: _startNight),
       for (final s in _singers) _singerCard(s),
