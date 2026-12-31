@@ -1,10 +1,14 @@
-import json,urllib.request,collections,concurrent.futures as cf
+import json,urllib.request,subprocess
 rows=json.load(open('assets/musicas/repertorio.json'))
-def who(r):
-    try:
-        u='https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v='+r[3]
-        return r[0], json.load(urllib.request.urlopen(u,timeout=20))['author_name']
-    except Exception as e: return r[0], 'ERRO %s'%getattr(e,'code','')
-res=list(cf.ThreadPoolExecutor(8).map(who,rows))
-c=collections.Counter(a for _,a in res)
-for a,n in c.most_common(45): print('CANAL',n,a,'|',', '.join(k for k,_ in collections.Counter(cat for cat,x in res if x==a).most_common(4)))
+want=['PARTY TYME KARAOKE em português','PARTY TYME KARAOKE CHANNEL','Zoom Karaoke Official','Stingray Karaoke','PARTY TYME KARAOKE EN ESPAÑOL','Singer! Karaokê']
+urls={}
+for r in rows:
+    if len(urls)==len(want): break
+    try: d=json.load(urllib.request.urlopen('https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v='+r[3],timeout=20))
+    except Exception: continue
+    if d['author_name'] in want: urls[d['author_name']]=d['author_url']
+import os; os.makedirs('out',exist_ok=True)
+for n,(name,u) in enumerate(urls.items()):
+    p=subprocess.run(['yt-dlp','--flat-playlist','--playlist-end','4000','--print','%(id)s\t%(view_count)s\t%(title)s',u+'/videos'],capture_output=True,text=True)
+    open(f'out/{n}.tsv','w').write(p.stdout)
+    print('LISTA',n,name,u,len(p.stdout.splitlines()),p.stderr[-200:].replace('\n',' '))
