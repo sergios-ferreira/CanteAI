@@ -242,15 +242,8 @@ class _HomeScreenState extends State<HomeScreen> {
               top: 0,
               left: 0,
               right: 22,
-              child: ListenableBuilder(
-                listenable: _scroll,
-                builder: (context, _) => ColoredBox(
-                  color: _tab == 0 && _scroll.hasClients && _scroll.offset > 120
-                      ? const Color(0xF70B0910)
-                      : Colors.transparent,
-                  child: _topBar(),
-                ),
-              ),
+              // O mesmo degradê no topo e rolando: nada de fundo sólido por cima.
+              child: _topBar(),
             ),
           ],
         ),
