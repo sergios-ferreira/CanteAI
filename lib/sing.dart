@@ -49,6 +49,10 @@ Future<void> sing(BuildContext context, DbRow video,
     String? leader,
     Future<String?> Function(int score)? onScore}) async {
   final navigator = Navigator.of(context);
+  if (!await authorized()) {
+    if (context.mounted) await showNotAuthorized(context);
+    return;
+  }
   if (!await canSing()) {
     if (context.mounted) {
       await showDemoLimit(context, 'As $demoSongsPerDay músicas de hoje já foram cantadas.');

@@ -1,4 +1,6 @@
 import 'db.dart';
+import 'machine.dart';
+import 'online.dart';
 
 /// Sem chave VIP: 1 cantor e 3 músicas por dia.
 const demoSongsPerDay = 3;
@@ -9,7 +11,39 @@ const contactEmail = 'sergio@linuxmail.org';
 /// Nome de quem ativou a chave neste computador; nulo na demonstração.
 Future<String?> vipName() => Db.instance.setting('vip');
 
-Future<bool> isVip() async => await vipName() != null;
+/// Pergunta à VPS se a máquina é a da licença; nulo se não der para saber.
+Future<bool?> Function(String machine) askServer = (machine) => Online().authorized(machine);
+
+/// A pasta veio de outra máquina?
+Future<bool> _copied(String? machine) async {
+  final saved = await Db.instance.setting('vip_machine');
+  return saved != null && machine != null && saved != machine;
+}
+
+Future<bool> isVip() async =>
+    await vipName() != null &&
+    await Db.instance.setting('blocked') != '1' &&
+    !await _copied(await readMachine());
+
+/// A conferência de cada música. Falso = tem licença gravada, mas não vale aqui.
+/// Sem internet vale o que foi conferido antes.
+Future<bool> authorized() async {
+  if (await vipName() == null) return true; // demonstração
+  final machine = await readMachine();
+  if (await _copied(machine)) return false;
+  final answer = machine == null ? null : await askServer(machine);
+  if (answer == null) return await Db.instance.setting('blocked') != '1';
+  await Db.instance.setSetting('blocked', answer ? '0' : '1');
+  if (answer) await Db.instance.setSetting('vip_machine', machine!);
+  return answer;
+}
+
+/// Grava a licença que a VPS acabou de aceitar.
+Future<void> saveLicense(String name, String machine) async {
+  await Db.instance.setSetting('vip', name);
+  await Db.instance.setSetting('vip_machine', machine);
+  await Db.instance.setSetting('blocked', '0');
+}
 
 /// Dia da contagem e quantas já foram. Voltar o relógio não zera.
 Future<(String, int)> _today([DateTime? now]) async {

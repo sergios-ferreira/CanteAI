@@ -9,6 +9,7 @@ dados/AAAA-MM-DD.json.
     python3 canteai_server.py --porta 8095
 """
 import argparse
+import contextlib
 import datetime
 import hashlib
 import html
@@ -16,6 +17,7 @@ import json
 import os
 import re
 import secrets
+import sqlite3
 import threading
 import urllib.parse
 import urllib.request
@@ -53,36 +55,92 @@ def stored(data, name, empty):
     return read(path) if path.exists() else empty
 
 
-def licensed(data, owner):
-    return any(k['dono'] == owner for k in stored(data, 'licencas.json', {}).values())
+@contextlib.contextmanager
+def database(data):
+    """O banco das licenças. Traz junto as chaves que estavam em licencas.json."""
+    db = sqlite3.connect(data / 'licencas.db', timeout=10)
+    db.row_factory = sqlite3.Row
+    try:
+        with db:  # grava tudo ou nada
+            db.execute('CREATE TABLE IF NOT EXISTS licencas (chave TEXT PRIMARY KEY, '
+                       "nome TEXT NOT NULL, dono TEXT NOT NULL DEFAULT '', "
+                       "maquina TEXT NOT NULL DEFAULT '', usuario TEXT NOT NULL DEFAULT '', "
+                       "ativada TEXT NOT NULL DEFAULT '', conferida TEXT NOT NULL DEFAULT '')")
+            old = data / 'licencas.json'
+            if old.exists():
+                for key, info in read(old).items():
+                    db.execute('INSERT OR IGNORE INTO licencas (chave, nome, dono, usuario, ativada) '
+                               'VALUES (?, ?, ?, ?, ?)',
+                               (key, info['nome'], info['dono'], info.get('usuario', ''),
+                                info.get('ativada', '')))
+                os.replace(old, data / 'licencas.json.antigo')
+            yield db
+    finally:
+        db.close()
+
+
+def now():
+    return datetime.datetime.now().isoformat(sep=' ', timespec='minutes')
+
+
+def machine_of(body):
+    """O código da máquina que o app calcula; aqui não chega o número da placa."""
+    value = str(body.get('maquina', ''))
+    return value if re.fullmatch(r'[0-9a-f]{64}', value) else ''
+
+
+def licensed(data, owner, machine):
+    with database(data) as db:
+        return any(row['maquina'] in ('', machine)
+                   for row in db.execute('SELECT maquina FROM licencas WHERE dono = ?', (owner,)))
 
 
 def key_for(data, name):
     """A chave VIP da pessoa; cria na primeira vez."""
-    keys = stored(data, 'licencas.json', {})
-    for key, info in keys.items():
-        if info['nome'].lower() == name.lower():
-            return key
-    key = 'VIP-' + '-'.join(''.join(secrets.choice(KEY_LETTERS) for _ in range(4))
-                            for _ in range(2))
-    keys[key] = {'nome': name, 'dono': ''}
-    write(data / 'licencas.json', keys)
-    return key
+    with database(data) as db:
+        row = db.execute('SELECT chave FROM licencas WHERE lower(nome) = lower(?)', (name,)).fetchone()
+        if row:
+            return row['chave']
+        key = 'VIP-' + '-'.join(''.join(secrets.choice(KEY_LETTERS) for _ in range(4))
+                                for _ in range(2))
+        db.execute('INSERT INTO licencas (chave, nome) VALUES (?, ?)', (key, name))
+        return key
 
 
 def activate(data, body, owner):
-    """Prende a chave ao primeiro computador que a usar."""
-    keys = stored(data, 'licencas.json', {})
-    info = keys.get(str(body.get('chave', '')).strip().upper())
-    if not info:
-        raise Refused(403, 'Chave não encontrada. Confira as letras.')
-    if info['dono'] not in ('', owner):
-        raise Refused(409, f'Essa chave já está em outro computador. Fale com o {CONTACT}.')
-    info['dono'] = owner
-    info['usuario'] = ' '.join(str(body.get('nome', '')).split())[:40]
-    info['ativada'] = datetime.date.today().isoformat()
-    write(data / 'licencas.json', keys)
+    """Prende a chave à primeira máquina que a usar."""
+    machine = machine_of(body)
+    with database(data) as db:
+        row = db.execute('SELECT * FROM licencas WHERE chave = ?',
+                         (str(body.get('chave', '')).strip().upper(),)).fetchone()
+        if not row:
+            raise Refused(403, 'Chave não encontrada. Confira as letras.')
+        if row['maquina']:
+            same = row['maquina'] == machine
+        else:  # ativada antes de guardar a máquina, ou nunca usada
+            same = row['dono'] in ('', owner)
+        if not same:
+            raise Refused(409, f'Essa chave já está em outro computador. Fale no {CONTACT}.')
+        db.execute('UPDATE licencas SET dono = ?, maquina = ?, usuario = ?, ativada = ?, '
+                   'conferida = ? WHERE chave = ?',
+                   (owner, machine, ' '.join(str(body.get('nome', '')).split())[:40],
+                    row['ativada'] or now(), now(), row['chave']))
     return {'vip': True}
+
+
+def check(data, body, owner):
+    """A cada música: esta máquina ainda é a da licença?"""
+    machine = machine_of(body)
+    if not machine:
+        raise Refused(400, 'Pedido inválido.')
+    with database(data) as db:
+        row = (db.execute('SELECT chave FROM licencas WHERE maquina = ?', (machine,)).fetchone()
+               or db.execute("SELECT chave FROM licencas WHERE maquina = '' AND dono = ?",
+                             (owner,)).fetchone())
+        if row:
+            db.execute('UPDATE licencas SET maquina = ?, dono = ?, conferida = ? WHERE chave = ?',
+                       (machine, owner, now(), row['chave']))
+    return {'vip': bool(row)}
 
 
 def fetch_json(url, body=None, headers=None, timeout=15):
@@ -340,6 +398,8 @@ def shown_night(data, content, night_id, key):
 def handle(data, action, body, key):
     if action == 'licenca':
         return activate(data, body, owner_of(key))
+    if action == 'conferir':
+        return check(data, body, owner_of(key))
 
     file, content = latest(data)
 
@@ -387,7 +447,8 @@ def handle(data, action, body, key):
         rounds = body.get('rodadas')
         if type(rounds) is not int or not 1 <= rounds <= 10:
             raise Refused(400, 'Rodadas: de 1 a 10.')
-        if not licensed(data, owner):
+        vip = licensed(data, owner, machine_of(body))
+        if not vip:
             rounds = min(rounds, DEMO_ROUNDS)
         today = data / f'{datetime.date.today().isoformat()}.json'
         if today.exists():
@@ -401,7 +462,7 @@ def handle(data, action, body, key):
             raise Refused(429, 'Muitas rodadas abertas. Tente mais tarde.')
         categories = [str(c)[:30] for c in body.get('categorias', [])][:60]
         night = {'id': secrets.token_hex(4), 'aberta': True, 'rodadas': rounds, 'pessoas': [],
-                 'categorias': categories, 'dono': owner,
+                 'categorias': categories, 'dono': owner, 'vip': vip,
                  'criada': datetime.date.today().isoformat()}
         content['noites'].append(night)
         write(today, content)
@@ -419,7 +480,7 @@ def handle(data, action, body, key):
             raise Refused(409, 'Já tem alguém com esse nome. Use outro.')
         if len(night['pessoas']) >= MAX_PEOPLE:
             raise Refused(409, 'A rodada está cheia.')
-        if len(night['pessoas']) >= DEMO_PEOPLE and not licensed(data, night.get('dono', '')):
+        if len(night['pessoas']) >= DEMO_PEOPLE and not night.get('vip'):
             raise Refused(402, 'Versão de demonstração: só 1 pessoa por rodada. '
                                f'Para liberar, fale no {CONTACT}.')
         person = {'id': secrets.token_hex(4), 'senha': secrets.token_hex(8),
@@ -531,6 +592,7 @@ if __name__ == '__main__':
     args.add_argument('--dados', default=str(HERE / 'dados'))
     args.add_argument('--chave', metavar='NOME', help='mostra (ou cria) a chave VIP da pessoa')
     args.add_argument('--liberar', metavar='NOME', help='solta a chave para outro computador')
+    args.add_argument('--listar', action='store_true', help='mostra as chaves e onde estão')
     options = args.parse_args()
     folder = Path(options.dados)
     folder.mkdir(parents=True, exist_ok=True)
@@ -538,11 +600,16 @@ if __name__ == '__main__':
         print(f'Chave VIP {options.chave}: {key_for(folder, options.chave)}')
         raise SystemExit
     if options.liberar:
-        keys = stored(folder, 'licencas.json', {})
-        for info in keys.values():
-            if info['nome'].lower() == options.liberar.lower():
-                info['dono'] = ''
-        write(folder / 'licencas.json', keys)
+        with database(folder) as db:
+            done = db.execute("UPDATE licencas SET dono = '', maquina = '' WHERE lower(nome) = lower(?)",
+                              (options.liberar,)).rowcount
+        print('Liberada.' if done else 'Não achei esse nome.')
+        raise SystemExit
+    if options.listar:
+        with database(folder) as db:
+            for row in db.execute('SELECT * FROM licencas ORDER BY nome'):
+                print(f"{row['nome']}: {row['chave']} | usuário: {row['usuario'] or '-'} | "
+                      f"ativada: {row['ativada'] or 'não'} | última conferência: {row['conferida'] or '-'}")
         raise SystemExit
     server = ThreadingHTTPServer((options.host, options.porta), make_handler(folder))
     # Quem abre com porta 0 (os testes) descobre aqui qual foi usada.

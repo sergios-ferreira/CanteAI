@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'db.dart';
 import 'license.dart';
+import 'machine.dart';
 import 'online.dart';
 
 /// Aviso de bloqueio da demonstração, com o contato para comprar.
@@ -16,6 +16,26 @@ Future<void> showDemoLimit(BuildContext context, String reason) async {
         TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Fechar')),
         FilledButton(
             onPressed: () => Navigator.pop(context, true), child: const Text('Já tenho a chave')),
+      ],
+    ),
+  );
+  if (activate == true && context.mounted) await showActivation(context);
+}
+
+/// Licença que não é desta máquina: nada toca até resolver.
+Future<void> showNotAuthorized(BuildContext context) async {
+  final activate = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => AlertDialog(
+      title: const Text('Máquina não autorizada'),
+      content: const Text('Esta máquina não está autorizada para utilizar o software.\n\n'
+          'Para adquirir uma licença, fale comigo:\n'
+          'WhatsApp $contactWhatsApp\nE-mail $contactEmail'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Fechar')),
+        FilledButton(
+            onPressed: () => Navigator.pop(context, true), child: const Text('Tenho uma chave')),
       ],
     ),
   );
@@ -58,8 +78,10 @@ class _ActivationState extends State<_Activation> {
       _error = null;
     });
     try {
-      await Online().activate(name, key);
-      await Db.instance.setSetting('vip', name);
+      final machine = await readMachine();
+      if (machine == null) throw Refusal('Não consegui identificar este computador.');
+      await Online().activate(name, key, machine);
+      await saveLicense(name, machine);
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:canteai/db.dart';
+import 'package:canteai/machine.dart';
 import 'package:canteai/online.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -28,6 +29,8 @@ void main() {
     final ids = [for (final v in videos.take(4)) v['youtube_id'] as String];
 
     expect(await online.current(), isNull);
+    final pc = 'd' * 64;
+    readMachine = () async => pc;
     // Sem chave é demonstração: só uma pessoa na rodada.
     await online.open(5);
     expect((await online.current())!.rounds, 3);
@@ -40,11 +43,18 @@ void main() {
     final made = await Process.run(Platform.isWindows ? 'python' : 'python3',
         ['server/canteai_server.py', '--dados', folder.path, '--chave', 'Teste']);
     final key = RegExp(r'VIP-\w{4}-\w{4}').firstMatch(made.stdout as String)![0]!;
-    await expectLater(online.activate('Teste', 'VIP-0000-0000'), throwsA(isA<Refusal>()));
-    await online.activate('Teste', key);
+    await expectLater(online.activate('Teste', 'VIP-0000-0000', pc), throwsA(isA<Refusal>()));
+    await online.activate('Teste', key, pc);
     // A chave fica presa ao primeiro computador.
     await expectLater(
-        Online(url: online.url, key: 'b' * 32).activate('Outro', key), throwsA(isA<Refusal>()));
+        Online(url: online.url, key: 'b' * 32).activate('Outro', key, 'e' * 64), throwsA(isA<Refusal>()));
+    expect(await online.authorized(pc), isTrue);
+    // A pasta copiada leva a chave do computador, mas não a máquina.
+    expect(await online.authorized('e' * 64), isFalse);
+    await Process.run(Platform.isWindows ? 'python' : 'python3',
+        ['server/canteai_server.py', '--dados', folder.path, '--liberar', 'Teste']);
+    expect(await online.authorized(pc), isFalse);
+    await online.activate('Teste', key, pc);
     await online.open(2);
     // Outro computador não manda na rodada: o dele é outro.
     await Online(url: online.url, key: 'b' * 32).close();

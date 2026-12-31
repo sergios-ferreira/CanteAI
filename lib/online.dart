@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'db.dart';
+import 'machine.dart';
 import 'screens/song_list.dart';
 
 /// Quem entrou pelo celular. [songs] é rodada (a partir de 1) → ID do vídeo.
@@ -105,12 +106,27 @@ class Online {
 
   static const _wait = Duration(seconds: 8);
 
+  /// A licença vale nesta máquina? Nulo: sem resposta que dê para confiar.
+  Future<bool?> authorized(String machine) async {
+    try {
+      final response = await http
+          .post(Uri.parse('$url/api/conferir'),
+              headers: {'X-Chave': await _ownerKey()}, body: jsonEncode({'maquina': machine}))
+          .timeout(const Duration(seconds: 4));
+      if (response.statusCode != 200) return null;
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      return data is Map && data['vip'] is bool ? data['vip'] as bool : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Prende a chave VIP a este computador.
-  Future<void> activate(String name, String key) async {
+  Future<void> activate(String name, String key, String machine) async {
     final response = await http
         .post(Uri.parse('$url/api/licenca'),
             headers: {'X-Chave': await _ownerKey()},
-            body: jsonEncode({'nome': name, 'chave': key}))
+            body: jsonEncode({'nome': name, 'chave': key, 'maquina': machine}))
         .timeout(_wait);
     Object? data;
     try {
@@ -136,8 +152,8 @@ class Online {
               headers: {'X-Chave': await _ownerKey()}, body: jsonEncode(body))
           .timeout(_wait));
 
-  Future<OnlineNight?> open(int rounds, [List<String> categories = const []]) =>
-      _post('abrir', {'rodadas': rounds, 'categorias': categories});
+  Future<OnlineNight?> open(int rounds, [List<String> categories = const []]) async => _post(
+      'abrir', {'rodadas': rounds, 'categorias': categories, 'maquina': await readMachine() ?? ''});
 
   /// Vídeos que não tocam: saem da lista do celular e quem pediu escolhe outro.
   Future<OnlineNight?> reject(List<String> videos) => _post('recusar', {'videos': videos});
