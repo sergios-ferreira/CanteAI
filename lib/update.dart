@@ -7,7 +7,8 @@ import 'package:path/path.dart' as p;
 /// Número da compilação do GitHub. Zero em quem compilou no próprio computador.
 const buildNumber = int.fromEnvironment('BUILD');
 
-const _repository = 'sergios-ferreira/CanteAI';
+/// Só o instalador e as versões ficam aqui; o código fica em outro repositório.
+const _repository = 'sergios-ferreira/CanteAI-publico';
 const _asset = 'canteai-windows.zip';
 
 class Update {

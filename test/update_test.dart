@@ -11,7 +11,7 @@ void main() {
           {'name': 'canteai-windows.zip', 'browser_download_url': url}
         ]
       };
-  const ours = 'https://github.com/sergios-ferreira/CanteAI/releases/download/build-9/x.zip';
+  const ours = 'https://github.com/sergios-ferreira/CanteAI-publico/releases/download/build-9/x.zip';
 
   test('só oferece versão mais nova e do próprio repositório', () {
     expect(newer(release('build-9', ours), 8)?.number, 9);
