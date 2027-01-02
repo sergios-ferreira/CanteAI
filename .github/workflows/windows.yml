@@ -100,12 +100,12 @@ jobs:
           Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath canteai-windows.zip
           gh release create "build-$env:GITHUB_RUN_NUMBER" canteai-windows.zip CanteAI-Instalar.exe --target $env:GITHUB_SHA --title "CanteAí $env:GITHUB_RUN_NUMBER" --notes "Versão compilada automaticamente." --latest
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      # O app e o instalador baixam daqui. PUBLICO_TOKEN só escreve neste repositório.
+      # O app e o instalador baixam daqui. O segredo CANTEAI só escreve neste repositório.
       - name: Publicar no repositório público
         if: github.ref == 'refs/heads/main'
         shell: powershell
         env:
-          GH_TOKEN: ${{ secrets.PUBLICO_TOKEN }}
+          GH_TOKEN: ${{ secrets.CANTEAI }}
         run: |
           gh release create "build-$env:GITHUB_RUN_NUMBER" canteai-windows.zip CanteAI-Instalar.exe --repo sergios-ferreira/CanteAI-publico --title "CanteAí $env:GITHUB_RUN_NUMBER" --notes "Instalador do CanteAí para Windows." --latest
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
